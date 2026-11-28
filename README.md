@@ -9,7 +9,7 @@ Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bah
 ```jsonc
 // package.json app
 "dependencies": {
-    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.1.0"
+    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.2.0"
 }
 ```
 
@@ -29,12 +29,35 @@ Butuh Tailwind CSS v4.
 
 | Kelompok | Contoh utility |
 |---|---|
-| Brand | `bg-brand`, `text-brand-hover`, `bg-brand-surface`, `border-brand-border`, `bg-brand-gradient` |
-| Aksen kuning (hemat) | `bg-brand-accent`, `decoration-brand-accent` |
+| Brand (D-11) | `bg-brand` (logo, ikon, ring), `bg-brand-action` (tombol, tautan), `bg-brand-deep` (hero, judul section), `stroke-brand-sky`, `bg-brand-surface`, `border-brand-border`, `bg-brand-glow`, `bg-brand-gradient` (gradasi logo) |
+| Aksen kuning (hanya "berikutnya/terbaru") | `bg-brand-accent`, `decoration-brand-accent` |
+| Tipografi (D-13, D-16) | `text-display md:text-display-lg` (hero), `text-heading` (section), `text-heading-sm`, `text-title` (kartu), `text-body`, `text-meta` (isi 300). Satu kelas sudah membawa leading, tracking, dan weight |
+| Whitespace (D-13) | `container-page` (1280px + gutter 16→24px), `section-y` (96→128px), `max-w-content`, `px-gutter`, `mb-section-head` (48px), `p-card` / `gap-card` (24px) |
 | Neutral Figma | `text-ink-100`, `text-ink-70`, `border-ink-30` |
 | Semantik shadcn | `bg-primary`, `text-primary-strong`, `bg-muted`, `text-muted-foreground`, `border-border` |
 | Status | `bg-success-surface text-success-pressed`, `bg-error`, `bg-warning-surface`, `bg-info` |
-| Radius | `rounded-lg` (8px), `rounded-btn` (12px) |
+| Radius | `rounded-lg` (8px, 14px di landing), `rounded-xl` (`--radius` + 4px), `rounded-btn` (12px) |
+
+### Tema landing (D-15)
+
+Situs landing memakai komponen shadcn-vue apa adanya. Brand masuk lewat kelas `theme-landing`, yang mengganti `--primary` (`brand-action`), `--secondary`, `--accent`, `--ring`, dan `--radius` (14px), serta memberi shadow tombol (D-16) dan hover kartu.
+
+```vue
+<!-- root layout landing -->
+<div class="theme-landing">…</div>
+<!-- konten portal (Dialog, Sheet, DropdownMenu, Popover) berada di luar root: beri kelas yang sama -->
+<DialogContent class="theme-landing">…</DialogContent>
+```
+
+Admin tidak memakai kelas ini dan tetap memakai `:root`/`.dark`.
+
+### Migrasi dari v0.1
+
+- `brand-deep` kini `#003875` (sebelumnya `#004AFF`). Ujung gradasi logo pindah ke `brand-logo-end`, dan `bg-brand-gradient` tidak berubah tampilannya.
+- `brand-hover` dan `brand-pressed` **deprecated** (dihapus di v1.0). Keduanya sekarang alias ke `brand-action` dan `brand-deep`.
+- `brand-surface`, `brand-border`, dan `brand-accent` bergeser ke nilai D-11 (`#F8FCFF`, `#BEDEFD`, `#FFB800`).
+- Alias `primary-main/hover/pressed/border/surface` untuk ok-group-app tidak berubah.
+- `fonts.css` kini memuat weight 300.
 
 ## Admin dashboard (`@olahkarsa/ui/admin`)
 

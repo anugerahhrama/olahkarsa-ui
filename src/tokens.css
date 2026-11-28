@@ -1,5 +1,5 @@
 /*
- * @olahkarsa/ui — design tokens (v0.1.0)
+ * @olahkarsa/ui — design tokens (v0.2.0)
  *
  * Satu sumber warna, tipografi, dan radius untuk seluruh ekosistem Olahkarsa.
  * Keputusan & alasan: docs/DECISIONS.md
@@ -9,6 +9,9 @@
  *
  * Nama variabel semantik (--background, --primary, ...) mengikuti konvensi
  * shadcn-vue, jadi komponen `components/ui/*` yang sudah ada langsung ikut.
+ *
+ * Landing: pasang kelas `theme-landing` di root layout (dan konten portal)
+ * supaya komponen shadcn ikut brand (D-15). Admin cukup `:root`/`.dark`.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -21,14 +24,16 @@
         'Inter Tight', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Brand (D-01, D-02) */
-    --color-brand: #009dfb;
-    --color-brand-hover: #0069a7;
-    --color-brand-pressed: #003454;
-    --color-brand-border: #ccebfe;
-    --color-brand-surface: #f5fbff;
-    --color-brand-deep: #004aff;
-    --color-brand-accent: #fecc00;
+    /* Brand (D-01, palet diperluas D-11) */
+    --color-brand: #009dfb; /* logo, ikon, ring fokus — bukan latar teks */
+    --color-brand-action: #0047c2; /* tombol utama, teks tautan (7,8:1) */
+    --color-brand-deep: #003875; /* latar hero, judul section, hover tombol */
+    --color-brand-sky: #38bdf8; /* garis kontur, gradien hero */
+    --color-brand-surface: #f8fcff;
+    --color-brand-border: #bedefd;
+    --color-brand-glow: #e8f3ff; /* inner glow kartu saat hover */
+    --color-brand-accent: #ffb800; /* HANYA penanda "berikutnya/terbaru" (D-03, D-11) */
+    --color-brand-logo-end: #004aff; /* ujung gradasi logo; bukan untuk UI */
 
     /* Alias kompatibilitas ok-group-app (dihapus di v1.0) */
     --color-primary-main: #009dfb;
@@ -76,15 +81,60 @@
 
     /* Radius (D-06) */
     --radius-btn: 12px;
+
+    /* Tipografi landing (D-13 ukuran, D-16 weight). Satu kelas = ukuran +
+       leading + tracking + weight; jangan tambah font-bold/tracking manual. */
+    --text-display: 2.25rem;
+    --text-display--line-height: 1.15;
+    --text-display--letter-spacing: -0.025em;
+    --text-display--font-weight: 500;
+    --text-display-lg: 3rem;
+    --text-display-lg--line-height: 1.15;
+    --text-display-lg--letter-spacing: -0.025em;
+    --text-display-lg--font-weight: 500;
+    --text-heading: 1.875rem;
+    --text-heading--line-height: 1.2;
+    --text-heading--letter-spacing: -0.02em;
+    --text-heading--font-weight: 500;
+    --text-heading-sm: 1.5rem;
+    --text-heading-sm--line-height: 1.25;
+    --text-heading-sm--letter-spacing: -0.015em;
+    --text-heading-sm--font-weight: 500;
+    --text-title: 1.125rem;
+    --text-title--line-height: 1.4;
+    --text-title--letter-spacing: -0.01em;
+    --text-title--font-weight: 500;
+    /* Isi (D-12): weight 300, leading lega */
+    --text-body: 1rem;
+    --text-body--line-height: 1.625;
+    --text-body--font-weight: 300;
+    --text-meta: 0.875rem;
+    --text-meta--line-height: 1.625;
+    --text-meta--font-weight: 300;
+
+    /* Whitespace (D-13): max-w-content, px-gutter, py-section, p-card, ... */
+    --container-content: 80rem;
+    --spacing-gutter: 1rem;
+    --spacing-gutter-md: 1.5rem;
+    --spacing-section: 6rem;
+    --spacing-section-md: 8rem;
+    --spacing-section-head: 3rem;
+    --spacing-card: 1.5rem;
 }
 
 /* ------------------------------------------------------------------ */
 /* Token semantik — menunjuk ke variabel runtime (light/dark)          */
 /* ------------------------------------------------------------------ */
 @theme inline {
+    /* Alias deprecated → palet D-11 (dihapus di v1.0) */
+    --color-brand-hover: var(--color-brand-action);
+    --color-brand-pressed: var(--color-brand-deep);
+
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
+    /* D-15: admin 8px → 12px (= default Tailwind), landing 14px → 18px (kartu) */
+    --radius-xl: calc(var(--radius) + 4px);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -208,11 +258,92 @@
     --sidebar-ring: #009dfb;
 }
 
+/* ------------------------------------------------------------------ */
+/* Tema landing (D-15, D-16): komponen shadcn default, brand lewat     */
+/* variabel. Pasang di root layout DAN di konten portal (Dialog, ...). */
+/* ------------------------------------------------------------------ */
+.theme-landing {
+    --primary: var(--color-brand-action);
+    --primary-foreground: #ffffff;
+    --ring: var(--color-brand);
+    --secondary: #ffffff;
+    --secondary-foreground: var(--color-brand-deep);
+    --accent: var(--color-brand-surface);
+    --accent-foreground: var(--color-brand-deep);
+    --radius: 0.875rem;
+}
+
+/* Accent terang akan berkedip di popover gelap; --secondary tetap putih (tombol di hero). */
+.dark .theme-landing {
+    --accent: #383838;
+    --accent-foreground: #ffffff;
+}
+
+/* Shadow tombol dari Figma (D-16). Tidak di-layer supaya menang atas shadow-xs varian. */
+.theme-landing
+    [data-slot='button']:is([data-variant='default'], :not([data-variant])) {
+    box-shadow:
+        0 0 0 1px #b8d2ff,
+        0 4px 6px rgb(0 70 190 / 0.32);
+}
+
+.theme-landing [data-slot='button'][data-variant='secondary'] {
+    box-shadow:
+        0 0 0 1px #e4e4e2,
+        0 4px 6px rgb(100 100 111 / 0.32);
+}
+
+/* Kartu (DESIGN-LANGUAGE "Kartu"): hover = border brand + inner glow, tanpa gerak. */
+.theme-landing [data-slot='card'] {
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease;
+}
+
+.theme-landing [data-slot='card']:hover {
+    border-color: var(--color-brand-border);
+    box-shadow:
+        0 1px 3px 0 rgb(0 0 0 / 0.1),
+        0 1px 2px -1px rgb(0 0 0 / 0.1),
+        inset 0 4px 24px var(--color-brand-glow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-landing [data-slot='card'] {
+        transition: none;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Utility                                                             */
+/* ------------------------------------------------------------------ */
+
 /* Gradasi resmi logo: #009DFB → #004AFF */
 @utility bg-brand-gradient {
     background-image: linear-gradient(
         135deg,
         var(--color-brand),
-        var(--color-brand-deep)
+        var(--color-brand-logo-end)
     );
+}
+
+/* Wadah halaman (D-13): lebar 1280px, gutter 16px → 24px mulai md */
+@utility container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--container-content);
+    padding-inline: var(--spacing-gutter);
+
+    @variant md {
+        padding-inline: var(--spacing-gutter-md);
+    }
+}
+
+/* Jarak antar-section (D-13): 96px → 128px mulai md */
+@utility section-y {
+    padding-block: var(--spacing-section);
+
+    @variant md {
+        padding-block: var(--spacing-section-md);
+    }
 }

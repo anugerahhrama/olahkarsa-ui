@@ -199,7 +199,7 @@ Cakupan: Group, Consulting, Blog, Event, Report. **Nusantara tidak termasuk.** L
 
 - `#004AFF` (gradasi logo) dan `#FECC00` (titik logo) tetap dipakai di aset logo, tetapi tidak di UI.
 - Tabel pemetaan di D-02 yang memetakan `#F8FCFF`, `#E8F3FF`, dan `#BEDEFD` ke token lama tidak berlaku lagi. Warna-warna itu kini jadi token sendiri.
-- **Belum diterapkan di `src/tokens.css`.** Ini pekerjaan v0.2.
+- **Diterapkan di v0.2.0.** `#004AFF` menjadi token `brand-logo-end`, yang hanya dipakai `bg-brand-gradient`. `brand-hover` dan `brand-pressed` tetap ada sebagai alias deprecated ke `brand-action` dan `brand-deep` sampai v1.0. Alias `primary-*` untuk ok-group-app tidak diubah.
 
 ## D-12 · Tipografi: gaya OK Event
 
@@ -217,6 +217,7 @@ Inter Tight dengan weight **300 / 400 / 500 / 600 / 700**. Weight 300 kembali di
 - **Gutter:** 16px, atau 24px mulai `md`.
 - **Jarak antar-section:** 96px, atau 128px mulai `md`.
 - **Jarak lain:** kepala section ke konten 48px, grid dan padding kartu 24px.
+- **Diterapkan di v0.2.0:** `--container-content`, `--spacing-gutter(-md)`, `--spacing-section(-md)`, `--spacing-section-head`, dan `--spacing-card`, plus utility `container-page` dan `section-y`. Ukuran isi diberi nama `text-body` (16px) dan `text-meta` (14px), weight 300 dan leading 1.625 (D-12).
 
 ## D-14 · Radius berjenjang — _dicabut oleh D-15_
 
@@ -263,7 +264,8 @@ Figma Group (Home Page V1) memakai judul besar yang ringan (H1 56/500, H2 48/400
 - Isi tetap 300, tombol dan label tetap bawaan shadcn.
 - Token ditulis sebagai `--text-*` beserta sub-variabel `--line-height`, `--letter-spacing`, dan `--font-weight` (Tailwind v4), jadi satu kelas sudah lengkap. Komponen tidak menulis `font-bold` atau tracking manual.
 - **Shadow tombol** dari variable Figma `Button Primary - Shadow` dan `Button White - Shadow`: varian `default` memakai ring `#B8D2FF` + `0 4px 6px rgb(0 70 190 / .32)`, varian `secondary` memakai ring `#E4E4E2` + `0 4px 6px rgb(100 100 111 / .32)`. Diterapkan sebagai aturan tema `.theme-landing` (tidak meng-override kelas, sesuai D-15).
-- Implementasi acuan: `ok-group-app` `resources/css/app.css`. Kandidat untuk v0.2 bersama blok `.theme-landing`.
+- Implementasi acuan: `ok-group-app` `resources/css/app.css`.
+- **Diterapkan di v0.2.0** bersama blok `.theme-landing` (D-15), `--radius-xl`, dan hover kartu. Varian khusus Group (`data-surface='glass'`, `.theme-landing-inverse`) belum diangkat ke paket.
 
 ## D-17 · Paket admin: komponen Vue di `@olahkarsa/ui/admin`
 
@@ -282,6 +284,6 @@ Disepakati 2026-11-29. Admin semua app memakai satu set komponen dari paket ini,
 ## Langkah berikutnya (Fase 2)
 
 1. Sesi terpisah di `ok-group-app`: fondasi token dan komponen dasar, lalu remake landing Group per halaman.
-2. Setelah pola di Group stabil, angkat token dan komponen ke `olahkarsa-ui` v0.2. Blok `.theme-landing` (D-15) adalah kandidat utama untuk v0.2.
+2. ~~Angkat token ke `olahkarsa-ui` v0.2~~ **Selesai di v0.2.0** (palet, tipografi, whitespace, `.theme-landing`). Komponen bersama menyusul.
 3. Lanjutkan ke Consulting, Blog, Event, dan Report, lalu admin dashboard bergaya Zenith dari blok shadcn-vue.
 

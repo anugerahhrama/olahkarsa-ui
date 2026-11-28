@@ -22,9 +22,7 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ✅ **Fase 0 — Token v0.1.0:** palet brand, radius, font, `tokens.css` + `fonts.css` (tag v0.1.0)
 
-### Milestone 1 — Token v0.2
-
-- ⬜ Perbarui `tokens.css` ke palet D-11, weight D-12, skala & spacing D-13
+- ✅ Milestone 1 — Token v0.2 (1 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
 
 ### Milestone 2 — Komponen bersama
 
@@ -42,18 +40,18 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 - ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
 - ⬜ DataTable (client & server), ConfirmDialog, FormSection, EmptyState admin
 
-### 🚧 Next up: Perbarui tokens.css ke v0.2 (palet D-11, weight D-12, skala & spacing D-13)
+### 🚧 Next up: DataTable admin (client & server) — Milestone 4
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`. Sesudahnya: DataTable admin (Milestone 4).
+Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptyState admin.
 
 ## Backlog
 
-- **Perbarui tokens.css (v0.2)** — pakai `docs/DESIGN-LANGUAGE.md` §"Pekerjaan lanjutan"
-  - Palet D-11 (`bg-brand-action`, `text-brand-deep`, kuning `#FFB800`) tersedia sebagai utility
-  - Weight font D-12 dan skala/spacing D-13 masuk token
-  - README & `docs/DECISIONS.md` selaras; versi `package.json` naik ke 0.2.0
+- **DataTable admin** — `AdminDataTable` mode client (sort/filter/paginate lokal) & server (props + event)
+  - Acceptance dirinci saat /kickoff; ikuti `.ai/rules/admin-vue.md`
+- **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
+- **Tag v0.2.0** — user buat tag `v0.2.0` & push; app ganti ref (README §Rilis)
 - **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
 
 ## Known issues
@@ -68,6 +66,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Token v0.2 | Palet D-11, tipografi D-16, whitespace D-13, .theme-landing; v0.2.0, 38 test hijau |
 | 2026-11-29 | Chart admin | OverviewChart (tab), DonutChart, GoalProgress via Unovis + dashboard playground; 31 test hijau |
 | 2026-11-29 | Fondasi admin | `@olahkarsa/ui/admin`: AdminShell ala Zenith, search ⌘K, StatCard+sparkline; 20 test hijau |
 | 2026-11-29 | Setup workflow | `/newproject`: workflow session-per-feature dipasang (brownfield) |

@@ -124,6 +124,6 @@ Untuk Blog, Event, dan Report, layout lama dipertahankan. Poin-poin di bawah ini
 
 ## Pekerjaan lanjutan (v0.2)
 
-1. Perbarui `src/tokens.css` ke palet D-11, weight font D-12, serta skala dan spacing D-13. Dengan begitu kelas seperti `bg-brand-action` dan `text-brand-deep` bisa dipakai, bukan hex langsung.
+1. ~~Perbarui `src/tokens.css` ke palet D-11, weight font D-12, serta skala dan spacing D-13.~~ **Selesai di v0.2.0.** Kelas seperti `bg-brand-action`, `text-brand-deep`, `text-heading`, dan `container-page` bisa dipakai, bukan hex langsung.
 2. Komponen Vue bersama: `SiteNav`, `ContourHero`, `ContentCard`, `HighlightCard`, `StatusDot`, `Countdown`, `SegmentedFilter`, `EmptyState`, `SiteFooter`.
 3. Pilot di landing Group (sesi terpisah di `ok-group-app`), lalu Consulting, Blog, Event, dan Report.
