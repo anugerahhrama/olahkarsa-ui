@@ -9,7 +9,7 @@ Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bah
 ```jsonc
 // package.json app
 "dependencies": {
-    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.2.0"
+    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.3.0"
 }
 ```
 
@@ -61,14 +61,30 @@ Admin tidak memakai kelas ini dan tetap memakai `:root`/`.dark`.
 
 ## Admin dashboard (`@olahkarsa/ui/admin`)
 
-Komponen Vue untuk admin semua app, dengan pola ala Zenith yang dibangun sendiri (kode dan aset template tidak disalin): `AdminShell` (sidebar dengan grup yang bisa dilipat, top bar, breadcrumb, menu user), `AdminBrand`, `AdminSearchTrigger` (⌘K), `AdminPageHeader`, `AdminStatCard` (chip ikon bertone + sparkline), `AdminSparkline`, serta chart dashboard: `AdminOverviewChart` (area chart bulanan dengan tab per series), `AdminDonutChart` (donut + legenda persen), dan `AdminGoalProgress` (progress capaian target). Paket mengirim source `.vue`, yang di-compile Vite di app. Alasannya ada di D-17.
+Komponen Vue untuk admin semua app, dengan pola ala Zenith yang dibangun sendiri (kode dan aset template tidak disalin): `AdminShell` (sidebar dengan grup yang bisa dilipat, top bar, breadcrumb, menu user), `AdminBrand`, `AdminSearchTrigger` (⌘K), `AdminPageHeader`, `AdminStatCard` (chip ikon bertone + sparkline), `AdminSparkline`, serta chart dashboard: `AdminOverviewChart` (area chart bulanan dengan tab per series), `AdminDonutChart` (donut + legenda persen), dan `AdminGoalProgress` (progress capaian target), serta `AdminDataTable` (tabel client/server). Paket mengirim source `.vue`, yang di-compile Vite di app. Alasannya ada di D-17.
 
 Syarat app: Vue 3.5, Vite, Tailwind v4, dan peer dependency berikut.
 
 ```bash
 npm i reka-ui @lucide/vue @vueuse/core class-variance-authority clsx tailwind-merge tw-animate-css
-# hanya kalau memakai AdminOverviewChart / AdminDonutChart:
+# hanya kalau memakai @olahkarsa/ui/admin/charts:
 npm i @unovis/vue @unovis/ts
+# hanya kalau memakai @olahkarsa/ui/admin/table:
+npm i @tanstack/vue-table
+```
+
+Komponen yang butuh peer opsional berat punya subpath sendiri, jadi app yang tidak memasang Unovis atau TanStack tetap bisa memakai `@olahkarsa/ui/admin`:
+
+| Impor | Isi | Peer tambahan |
+|---|---|---|
+| `@olahkarsa/ui/admin` | Shell, nav, kartu, sparkline, `AdminGoalProgress`, helper `chartColor`/`donutPercents`/`progressPercent`, tipe chart | — |
+| `@olahkarsa/ui/admin/charts` | `AdminOverviewChart`, `AdminDonutChart` | `@unovis/vue`, `@unovis/ts` |
+| `@olahkarsa/ui/admin/table` | `AdminDataTable`, `pageCount`, `pageRangeText`, `valueUpdater`, tipe tabel (`AdminColumnDef`, `AdminTableState`, …) | `@tanstack/vue-table` |
+
+```ts
+import { AdminShell, AdminStatCard } from '@olahkarsa/ui/admin';
+import { AdminOverviewChart } from '@olahkarsa/ui/admin/charts';
+import { AdminDataTable, type AdminColumnDef } from '@olahkarsa/ui/admin/table';
 ```
 
 ```css
@@ -115,6 +131,15 @@ const nav: AdminNavGroup[] = [
 - **Chart:** `AdminOverviewChart` menerima `labels` (sumbu X) dan `series` (`{ key, label, data, format?, color? }`, satu tab per series; `v-model:active` opsional). Total di kartu = jumlah deret aktif. `AdminDonutChart` menerima `slices` (`{ label, value, color? }`). `AdminGoalProgress` menerima `goals` (`{ label, value, target, format? }`), persen dijepit 0–100. `color` = 1–5 → token `--chart-1…5`; tanpa `color`, warna urut posisi.
 - **Status sidebar** disimpan di cookie `sidebar_state`. Untuk SSR, oper `:default-open`.
 - **Tema** memakai `:root`/`.dark` dari `tokens.css`. Dark mode aktif lewat kelas `.dark` di `<html>`.
+
+### Migrasi admin dari v0.2
+
+Impor berikut pindah dari `@olahkarsa/ui/admin` (breaking):
+
+- `AdminOverviewChart`, `AdminDonutChart` → `@olahkarsa/ui/admin/charts`
+- `AdminDataTable`, `pageCount`, `pageRangeText`, `valueUpdater`, serta tipe `AdminColumnDef`, `AdminSortingState`, `AdminTablePagination`, `AdminTableState`, `AdminTableLabels`, `AdminRowSelection`, `AdminTableDensity` → `@olahkarsa/ui/admin/table`
+
+`AdminGoalProgress`, tipe chart (`AdminChartSeries`, `AdminDonutSlice`, `AdminGoal`), dan helper warna chart tetap di `@olahkarsa/ui/admin`.
 
 Pengembangan lokal: `npm run dev` (playground di `playground/`), `npm test`, `npm run typecheck`. Primitif shadcn-vue ada di `src/admin/ui` dan di-generate dengan `npx shadcn-vue@2.9.0 add <nama>`. Setelah generate, cek bahwa impornya memakai `#admin/...`, bukan `cn`.
 

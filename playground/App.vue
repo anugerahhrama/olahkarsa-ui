@@ -1,24 +1,19 @@
 <script setup lang="ts">
 import {
     AdminBrand,
-    AdminDataTable,
-    AdminDonutChart,
     AdminGoalProgress,
-    AdminOverviewChart,
     AdminPageHeader,
     AdminSearchTrigger,
     AdminShell,
     AdminStatCard,
     DropdownMenuItem,
     type AdminChartSeries,
-    type AdminColumnDef,
     type AdminDonutSlice,
     type AdminGoal,
     type AdminNavGroup,
-    type AdminRowSelection,
-    type AdminTableDensity,
-    type AdminTableState,
 } from '#admin/index';
+import { AdminDonutChart, AdminOverviewChart } from '#admin/charts';
+import { AdminDataTable, type AdminColumnDef, type AdminRowSelection, type AdminTableDensity, type AdminTableState } from '#admin/table';
 import { Badge } from '#admin/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#admin/ui/card';
 import { Button } from '#admin/ui/button';

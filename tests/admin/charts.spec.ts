@@ -1,4 +1,5 @@
-import { AdminDonutChart, AdminGoalProgress, AdminOverviewChart } from '#admin/index';
+import { AdminDonutChart, AdminOverviewChart } from '#admin/charts';
+import { AdminGoalProgress } from '#admin/index';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 

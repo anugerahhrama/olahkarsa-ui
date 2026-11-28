@@ -8,7 +8,7 @@ import type {
     AdminTableLabels,
     AdminTablePagination,
     AdminTableState,
-} from '#admin/types';
+} from '#admin/table.types';
 import { Button } from '#admin/ui/button';
 import { Checkbox } from '#admin/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '#admin/ui/dropdown-menu';

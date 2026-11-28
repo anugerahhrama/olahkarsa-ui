@@ -1,4 +1,4 @@
-import { AdminDataTable, type AdminColumnDef, type AdminTableState } from '#admin/index';
+import { AdminDataTable, type AdminColumnDef, type AdminTableState } from '#admin/table';
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';

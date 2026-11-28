@@ -1,11 +1,8 @@
 export { default as AdminBrand } from './components/AdminBrand.vue';
 export { default as AdminBreadcrumbs } from './components/AdminBreadcrumbs.vue';
-export { default as AdminDataTable } from './components/AdminDataTable.vue';
-export { default as AdminDonutChart } from './components/AdminDonutChart.vue';
 export { default as AdminGoalProgress } from './components/AdminGoalProgress.vue';
 export { default as AdminLink } from './components/AdminLink.vue';
 export { default as AdminNav } from './components/AdminNav.vue';
-export { default as AdminOverviewChart } from './components/AdminOverviewChart.vue';
 export { default as AdminPageHeader } from './components/AdminPageHeader.vue';
 export { default as AdminSearchTrigger } from './components/AdminSearchTrigger.vue';
 export { default as AdminShell } from './components/AdminShell.vue';
@@ -16,7 +13,6 @@ export { default as AdminTopbar } from './components/AdminTopbar.vue';
 export { default as AdminUserMenu } from './components/AdminUserMenu.vue';
 export { provideAdminLink, useAdminLink } from './context';
 export { chartColor, donutPercents, progressPercent } from './lib/chart';
-export { pageCount, pageRangeText, valueUpdater } from './lib/table';
 export { cn } from './lib/utils';
 export type * from './types';
 // Item menu user (logout, profil) disusun app dari primitif ini.

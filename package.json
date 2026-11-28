@@ -1,6 +1,6 @@
 {
     "name": "@olahkarsa/ui",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "private": true,
     "description": "Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, Event, Report).",
     "type": "module",
@@ -12,7 +12,9 @@
         "./tokens.css": "./src/tokens.css",
         "./fonts.css": "./src/fonts.css",
         "./admin.css": "./src/admin.css",
-        "./admin": "./src/admin/index.ts"
+        "./admin": "./src/admin/index.ts",
+        "./admin/charts": "./src/admin/charts.ts",
+        "./admin/table": "./src/admin/table.ts"
     },
     "imports": {
         "#admin/*": "./src/admin/*"
