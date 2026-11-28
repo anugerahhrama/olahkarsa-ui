@@ -79,7 +79,7 @@ Komponen yang butuh peer opsional berat punya subpath sendiri, jadi app yang tid
 |---|---|---|
 | `@olahkarsa/ui/admin` | Shell, nav, kartu, sparkline, `AdminGoalProgress`, helper `chartColor`/`donutPercents`/`progressPercent`, tipe chart | — |
 | `@olahkarsa/ui/admin/charts` | `AdminOverviewChart`, `AdminDonutChart` | `@unovis/vue`, `@unovis/ts` |
-| `@olahkarsa/ui/admin/table` | `AdminDataTable`, `pageCount`, `pageRangeText`, `valueUpdater`, tipe tabel (`AdminColumnDef`, `AdminTableState`, …) | `@tanstack/vue-table` |
+| `@olahkarsa/ui/admin/table` | `AdminDataTable`, `toCsv`, `downloadCsv`, `columnLabel`, `pageCount`, `pageRangeText`, `valueUpdater`, tipe tabel (`AdminColumnDef`, `AdminTableState`, `AdminTableView`, …) | `@tanstack/vue-table` |
 
 ```ts
 import { AdminShell, AdminStatCard } from '@olahkarsa/ui/admin';
@@ -129,6 +129,11 @@ const nav: AdminNavGroup[] = [
 - **Pencarian:** `AdminSearchTrigger` hanya memancarkan `open` (klik atau ⌘K/Ctrl+K). Command palette disediakan app.
 - **`tone`** pada `AdminStatCard`: `primary` · `success` · `warning` · `error` · `info`, dipetakan ke token status di `tokens.css`.
 - **Chart:** `AdminOverviewChart` menerima `labels` (sumbu X) dan `series` (`{ key, label, data, format?, color? }`, satu tab per series; `v-model:active` opsional). Total di kartu = jumlah deret aktif. `AdminDonutChart` menerima `slices` (`{ label, value, color? }`). `AdminGoalProgress` menerima `goals` (`{ label, value, target, format? }`), persen dijepit 0–100. `color` = 1–5 → token `--chart-1…5`; tanpa `color`, warna urut posisi.
+- **Tabel lanjutan (`AdminDataTable`):**
+  - *Filter faceted:* tambahkan `meta: { filter: { options: [{ label, value, icon? }] } }` di kolom. Tombol filter muncul di toolbar. Mode client menampilkan jumlah per opsi; kalau `options` kosong, opsi diambil dari nilai unik. Mode server **wajib** mendeklarasikan `options`, dan filter dikirim di `update:state` sebagai `columnFilters: [{ id, value: string[] }]`.
+  - *Kolom:* tombol **Kolom** (`column-toggle`, default aktif) untuk menyembunyikan dan menyematkan kolom kiri/kanan. `resizable` membuat lebar kolom bisa digeser (klik dua kali = lebar awal, `size` di definisi kolom = lebar default). Semuanya ada di `v-model:view` (`columnVisibility`, `columnPinning`, `columnSizing`). View ini terpisah dari `update:state`, jadi tidak memicu query ulang, dan app bebas menyimpannya (mis. localStorage). Di layar kecil, sematkan seperlunya saja karena kolom tersemat tidak ikut tergulir.
+  - *Header menempel:* `sticky-header` + `max-height="32rem"`.
+  - *CSV:* `exportable` (+ `csv-filename`, `csv-delimiter`). Mode client mengunduh semua baris terfilter & terurut dari kolom yang tampil. Nama kolom diambil dari `meta.label` → `header` → `id`, dan nilainya dari `meta.csv(row)` kalau ada. Mode server memancarkan `export` (`{ state, columns }`): app mengambil semua baris lalu memanggil `downloadCsv(nama, toCsv(columns.map((c) => c.label), rows))`. `toCsv` meng-escape sel yang diawali `= + - @` supaya tidak dieksekusi sebagai formula Excel.
 - **Status sidebar** disimpan di cookie `sidebar_state`. Untuk SSR, oper `:default-open`.
 - **Tema** memakai `:root`/`.dark` dari `tokens.css`. Dark mode aktif lewat kelas `.dark` di `<html>`.
 

@@ -54,7 +54,7 @@ describe('entry point admin', () => {
         const charts = await import('#admin/charts');
         const table = await import('#admin/table');
         expect(Object.keys(charts).sort()).toEqual(['AdminDonutChart', 'AdminOverviewChart']);
-        expect(Object.keys(table).sort()).toEqual(['AdminDataTable', 'pageCount', 'pageRangeText', 'valueUpdater']);
+        expect(Object.keys(table).sort()).toEqual(['AdminDataTable', 'columnLabel', 'downloadCsv', 'pageCount', 'pageRangeText', 'toCsv', 'valueUpdater']);
     });
 
     it('inti tidak lagi mengekspor komponen chart Unovis dan tabel', async () => {

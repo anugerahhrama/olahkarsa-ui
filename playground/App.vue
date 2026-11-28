@@ -13,11 +13,21 @@ import {
     type AdminNavGroup,
 } from '#admin/index';
 import { AdminDonutChart, AdminOverviewChart } from '#admin/charts';
-import { AdminDataTable, type AdminColumnDef, type AdminRowSelection, type AdminTableDensity, type AdminTableState } from '#admin/table';
+import {
+    AdminDataTable,
+    downloadCsv,
+    toCsv,
+    type AdminColumnDef,
+    type AdminRowSelection,
+    type AdminTableDensity,
+    type AdminTableExport,
+    type AdminTableState,
+    type AdminTableView,
+} from '#admin/table';
 import { Badge } from '#admin/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#admin/ui/card';
 import { Button } from '#admin/ui/button';
-import { BarChart3, Bell, Pencil, Trash2, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
+import { BarChart3, Bell, CircleCheck, CircleDashed, Pencil, Trash2, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 const path = ref(location.hash.slice(1) || '/admin');
@@ -103,14 +113,26 @@ const posts: Post[] = Array.from({ length: 32 }, (_, i) => ({
     date: `2026-${String(11 - (i % 11)).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
 }));
 const postColumns: AdminColumnDef<Post>[] = [
-    { accessorKey: 'title', header: 'Judul' },
-    { accessorKey: 'category', header: 'Kategori' },
-    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'title', header: 'Judul', size: 220 },
+    { accessorKey: 'category', header: 'Kategori', meta: { filter: {} } },
+    {
+        accessorKey: 'status',
+        header: 'Status',
+        meta: { filter: { options: [{ label: 'Terbit', value: 'Terbit', icon: CircleCheck }, { label: 'Draf', value: 'Draf', icon: CircleDashed }] } },
+    },
     { accessorKey: 'views', header: 'Dilihat', cell: ({ getValue }) => (getValue() as number).toLocaleString('id-ID') },
     { accessorKey: 'date', header: 'Tanggal' },
 ];
 
+// Mode server: opsi filter wajib dideklarasikan (data lengkap tidak ada di klien).
+const serverColumns: AdminColumnDef<Post>[] = postColumns.map((c) =>
+    'accessorKey' in c && c.accessorKey === 'category'
+        ? { ...c, meta: { filter: { options: categories.map((k) => ({ label: k, value: k })) } } }
+        : c,
+);
+
 const selection = ref<AdminRowSelection>({});
+const view = ref<Partial<AdminTableView>>({ columnPinning: { left: ['title'] } });
 const density = ref<AdminTableDensity>('normal');
 const lastAction = ref('');
 const onAction = (msg: string) => (lastAction.value = msg);
@@ -122,7 +144,7 @@ const serverLoading = ref(false);
 function fetchPosts(state: AdminTableState) {
     serverLoading.value = true;
     setTimeout(() => {
-        let rows = posts.filter((p) => p.title.toLowerCase().includes(state.globalFilter.toLowerCase()));
+        let rows = filterPosts(state);
         const sort = state.sorting[0];
         if (sort) {
             const key = sort.id as keyof Post;
@@ -134,7 +156,20 @@ function fetchPosts(state: AdminTableState) {
         serverLoading.value = false;
     }, 600);
 }
-fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize: 5 } });
+function filterPosts(state: AdminTableState) {
+    return posts.filter(
+        (p) =>
+            p.title.toLowerCase().includes(state.globalFilter.toLowerCase()) &&
+            state.columnFilters.every((f) => (f.value as string[]).includes(String(p[f.id as keyof Post]))),
+    );
+}
+// Ekspor server: app mengambil SEMUA baris sesuai state (di sini disimulasikan), lalu memakai helper paket.
+function exportPosts({ state, columns }: AdminTableExport) {
+    const rows = filterPosts(state).map((p) => columns.map((c) => p[c.id as keyof Post]));
+    downloadCsv('arsip-berita.csv', toCsv(columns.map((c) => c.label), rows));
+    onAction(`ekspor ${rows.length} baris arsip`);
+}
+fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize: 5 }, columnFilters: [] });
 </script>
 
 <template>
@@ -191,12 +226,18 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
         <Card>
             <CardHeader>
                 <CardTitle>Berita terbaru</CardTitle>
-                <CardDescription>Mode client — seleksi + aksi massal, menu ⋯, expand, klik baris, Shift-klik untuk sortir ganda</CardDescription>
+                <CardDescription>Mode client — filter faceted, menu Kolom (sembunyi/sematkan), lebar kolom bisa digeser, header menempel, CSV, seleksi, menu ⋯, expand</CardDescription>
             </CardHeader>
             <CardContent>
                 <p v-if="lastAction" class="mb-3 text-xs text-muted-foreground" data-testid="last-action">Aksi terakhir: {{ lastAction }}</p>
                 <AdminDataTable
                     v-model:selection="selection"
+                    v-model:view="view"
+                    resizable
+                    sticky-header
+                    max-height="28rem"
+                    exportable
+                    csv-filename="berita.csv"
                     :columns="postColumns"
                     :data="posts"
                     :loading="loading"
@@ -237,12 +278,14 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
             <CardContent>
                 <AdminDataTable
                     mode="server"
-                    :columns="postColumns"
+                    exportable
+                    :columns="serverColumns"
                     :data="serverRows"
                     :total="serverTotal"
                     :loading="serverLoading"
                     :page-sizes="[5, 10, 20]"
                     @update:state="fetchPosts"
+                    @export="exportPosts"
                 />
             </CardContent>
         </Card>

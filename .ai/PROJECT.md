@@ -40,18 +40,19 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 - ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
 - ✅ DataTable (client & server) + seleksi, aksi baris, expand
 - ✅ Subpath `/admin/charts` & `/admin/table` (peer opsional terpisah)
-- ⬜ DataTable lanjutan (kolom, filter faceted, CSV)
+- ✅ DataTable lanjutan (kolom, filter faceted, pin & lebar, header menempel, CSV)
 - ⬜ ConfirmDialog, FormSection, EmptyState admin
 
-### 🚧 Next up: DataTable lanjutan — Milestone 4
+### 🚧 Next up: ConfirmDialog, FormSection, EmptyState admin — Milestone 4
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptyState admin.
+Lihat detailnya di `## Backlog`. Fitur terakhir Milestone 4.
 
 ## Backlog
 
-- **DataTable lanjutan** — tampil/sembunyi kolom, filter per kolom (faceted), pin & lebar kolom, header menempel, CSV
+- **ConfirmDialog, FormSection, EmptyState admin** — dialog konfirmasi (aksi destruktif), seksi form berjudul, keadaan kosong
+- **Facet dengan kotak cari** — Popover + Command bila opsi filter tabel banyak (>15)
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
 - **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
@@ -68,6 +69,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |
 | 2026-11-29 | Subpath admin | `/admin/charts` & `/admin/table` terpisah, inti bebas Unovis/TanStack, v0.3.0; 69 test hijau |
 | 2026-11-29 | DataTable admin | AdminDataTable client/server + seleksi, aksi baris, expand, multi-sort, nomor halaman; 65 test hijau |
 | 2026-11-29 | Token v0.2 | Palet D-11, tipografi D-16, whitespace D-13, .theme-landing; v0.2.0, 38 test hijau |

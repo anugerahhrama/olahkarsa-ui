@@ -1,5 +1,5 @@
 import { AdminDataTable, type AdminColumnDef, type AdminTableState } from '#admin/table';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 
@@ -19,7 +19,7 @@ const posts: Post[] = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, title: 
 
 // `mount` tidak bisa menginstansiasi generic SFC (T jatuh ke unknown), jadi props tidak diketik di sini.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const mountTable = (options: { props: Record<string, unknown>; slots?: Record<string, string> }) => mount(AdminDataTable as any, options);
+const mountTable = (options: { props: Record<string, unknown>; slots?: Record<string, string>; attachTo?: Element }) => mount(AdminDataTable as any, options);
 
 const firstCells = (w: ReturnType<typeof mount>) => w.findAll('[data-testid="table-row"]').map((r) => r.find('td').text());
 const range = (w: ReturnType<typeof mount>) => w.find('[data-testid="table-range"]').text();
@@ -295,5 +295,199 @@ describe('AdminDataTable sortir lengkap, navigasi, kepadatan', () => {
         const compact = mountTable({ props: { columns, data: posts.slice(0, 1), density: 'compact' } });
         expect(normal.find('td').classes()).toContain('py-3');
         expect(compact.find('td').classes()).toContain('py-1');
+    });
+});
+
+describe('AdminDataTable kolom, filter, pin, CSV', () => {
+    interface Item {
+        id: number;
+        title: string;
+        status: 'draft' | 'terbit';
+        views: number;
+    }
+    const items: Item[] = Array.from({ length: 15 }, (_, i) => ({
+        id: i + 1,
+        title: `Item ${String(i + 1).padStart(2, '0')}`,
+        status: i % 3 === 0 ? 'draft' : 'terbit',
+        views: i * 10,
+    }));
+    const statusOptions = [
+        { label: 'Draf', value: 'draft' },
+        { label: 'Terbit', value: 'terbit' },
+    ];
+    const cols: AdminColumnDef<Item>[] = [
+        { accessorKey: 'title', header: 'Judul' },
+        { accessorKey: 'status', header: 'Status', meta: { filter: { options: statusOptions } } },
+        { accessorKey: 'views', header: 'Dilihat', meta: { label: 'Jumlah dilihat' } },
+        { id: 'catatan', header: 'Catatan', cell: () => '—', meta: { csv: (r: Item) => `#${r.id}` } },
+    ];
+    const headers = (w: ReturnType<typeof mount>) => w.findAll('th').map((th) => th.text());
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const api = (w: ReturnType<typeof mount>) => (w.vm as any).table;
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        document.body.innerHTML = '';
+    });
+
+    async function openMenu(trigger: string) {
+        const el = document.querySelector<HTMLElement>(`[data-testid="${trigger}"]`)!;
+        el.click();
+        await flushPromises();
+    }
+    function menuItem(testid: string) {
+        return document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+    }
+
+    it('view.columnVisibility menyembunyikan kolom; colspan baris kosong ikut menyesuaikan', async () => {
+        const w = mountTable({ props: { columns: cols, data: [], view: { columnVisibility: { views: false } } } });
+        expect(headers(w)).toEqual(['Judul', 'Status', 'Catatan']);
+        expect(w.find('[data-testid="table-empty"]').attributes('colspan')).toBe('3');
+    });
+
+    it('menu Kolom menyembunyikan kolom dan memancarkan update:view (bukan update:state)', async () => {
+        const w = mountTable({ props: { columns: cols, data: items }, attachTo: document.body });
+        await openMenu('table-columns');
+        const toggle = menuItem('column-toggle-views');
+        expect(toggle?.textContent).toContain('Jumlah dilihat');
+        toggle!.click();
+        await nextTick();
+        expect(headers(w)).not.toContain('Dilihat');
+        expect(w.emitted('update:view')!.at(-1)![0]).toMatchObject({ columnVisibility: { views: false } });
+        expect(w.emitted('update:state')).toBeUndefined();
+        w.unmount();
+    });
+
+    it('filter faceted (client): menyaring, jumlah per opsi, kembali ke halaman 1, Reset', async () => {
+        const w = mountTable({ props: { columns: cols, data: items }, attachTo: document.body });
+        await w.find('[data-testid="page-next"]').trigger('click');
+        await openMenu('facet-status');
+        const options = document.querySelectorAll<HTMLElement>('[data-testid="facet-option-status"]');
+        expect([...options].map((o) => o.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Draf5', 'Terbit10']);
+        options[0]!.click();
+        await nextTick();
+        expect(range(w)).toBe('1–5 dari 5');
+        expect(w.findAll('[data-testid="table-row"]').map((r) => r.findAll('td')[1]!.text())).toEqual(Array(5).fill('draft'));
+        expect(w.find('[data-testid="facet-status"]').text()).toContain('Draf');
+        const evt = w.emitted('update:state')!.at(-1)![0] as AdminTableState;
+        expect(evt.columnFilters).toEqual([{ id: 'status', value: ['draft'] }]);
+        expect(evt.pagination.pageIndex).toBe(0);
+
+        await w.find('[data-testid="table-reset-filters"]').trigger('click');
+        expect(range(w)).toBe('1–10 dari 15');
+        expect(w.find('[data-testid="table-reset-filters"]').exists()).toBe(false);
+        w.unmount();
+    });
+
+    it('filter faceted (client) tanpa opsi menurunkan opsi dari nilai unik', async () => {
+        const auto: AdminColumnDef<Item>[] = [{ accessorKey: 'status', header: 'Status', meta: { filter: {} } }];
+        mountTable({ props: { columns: auto, data: items }, attachTo: document.body });
+        await openMenu('facet-status');
+        const labels = [...document.querySelectorAll('[data-testid="facet-option-status"]')].map((o) => o.textContent?.replace(/\s+/g, ' ').trim());
+        expect(labels).toEqual(['draft5', 'terbit10']);
+    });
+
+    it('filter faceted (server): memancarkan columnFilters tanpa menyaring lokal, tanpa jumlah', () => {
+        const w = mountTable({ props: { columns: cols, data: items.slice(0, 10), mode: 'server', total: 15 } });
+        api(w).getColumn('status').setFilterValue(['terbit']);
+        const evt = w.emitted('update:state')!.at(-1)![0] as AdminTableState;
+        expect(evt.columnFilters).toEqual([{ id: 'status', value: ['terbit'] }]);
+        return nextTick().then(() => expect(w.findAll('[data-testid="table-row"]')).toHaveLength(10));
+    });
+
+    it('mode server: columnFilters dari state app disinkronkan', async () => {
+        const w = mountTable({ props: { columns: cols, data: items, mode: 'server', total: 15 } });
+        await w.setProps({ state: { columnFilters: [{ id: 'status', value: ['draft'] }] } });
+        expect(w.find('[data-testid="facet-status"]').text()).toContain('Draf');
+    });
+
+    it('columnPinning: sel tersemat sticky dengan offset; kolom checkbox ikut di kiri', () => {
+        const w = mountTable({
+            props: { columns: cols, data: items.slice(0, 2), selectable: true, view: { columnPinning: { left: ['title'] } } },
+        });
+        const ths = w.findAll('th');
+        expect(ths[0]!.attributes('data-pinned')).toBe('left');
+        expect(ths[0]!.attributes('style')).toContain('left: 0px');
+        expect(ths[1]!.attributes('data-pinned')).toBe('left');
+        expect(ths[1]!.attributes('style')).toContain('left: 40px');
+        expect(ths[1]!.classes()).toContain('sticky');
+        const td = w.find('[data-testid="table-row"]').findAll('td')[1]!;
+        expect(td.classes()).toContain('sticky');
+        expect(td.attributes('style')).toContain('box-shadow');
+        expect(ths[2]!.attributes('data-pinned')).toBeUndefined();
+    });
+
+    it('pin lewat API memancarkan update:view tanpa id kolom khusus', () => {
+        const w = mountTable({ props: { columns: cols, data: items.slice(0, 2), selectable: true } });
+        api(w).getColumn('views').pin('right');
+        expect(w.emitted('update:view')!.at(-1)![0]).toMatchObject({ columnPinning: { left: [], right: ['views'] } });
+    });
+
+    it('stickyHeader + maxHeight: kontainer gulir dibatasi, th menempel', () => {
+        const w = mountTable({ props: { columns: cols, data: items, stickyHeader: true, maxHeight: '20rem' } });
+        expect(w.find('[data-testid="table-scroll"]').attributes('style')).toContain('max-height: 20rem');
+        expect(w.find('th').classes()).toEqual(expect.arrayContaining(['sticky', 'top-0', 'bg-background']));
+    });
+
+    it('resizable: pegangan per kolom, lebar dari size, table-fixed; klik dua kali reset', async () => {
+        const w = mountTable({ props: { columns: cols, data: items.slice(0, 2), resizable: true, view: { columnSizing: { title: 300 } } } });
+        expect(w.find('table').classes()).toContain('table-fixed');
+        expect(w.find('th').attributes('style')).toContain('width: 300px');
+        const handle = w.find('[data-testid="resize-title"]');
+        expect(handle.attributes('role')).toBe('separator');
+        await handle.trigger('dblclick');
+        expect(w.find('th').attributes('style')).toContain('width: 150px');
+        expect(w.emitted('update:view')!.at(-1)![0]).toMatchObject({ columnSizing: {} });
+    });
+
+    it('tanpa resizable tidak ada pegangan', () => {
+        const w = mountTable({ props: { columns: cols, data: items.slice(0, 2) } });
+        expect(w.find('[data-testid^="resize-"]').exists()).toBe(false);
+    });
+
+    it('CSV (client): semua baris terfilter & terurut, kolom tampil, meta.label & meta.csv', async () => {
+        let blob: Blob | undefined;
+        vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => ((blob = b as Blob), 'blob:x'));
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        const w = mountTable({
+            props: {
+                columns: cols,
+                data: items,
+                exportable: true,
+                csvFilename: 'item.csv',
+                state: { sorting: [{ id: 'views', desc: true }], columnFilters: [{ id: 'status', value: ['terbit'] }] },
+                view: { columnVisibility: { status: false } },
+            },
+        });
+        await w.find('[data-testid="table-export"]').trigger('click');
+        expect(click).toHaveBeenCalledOnce();
+        expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe('item.csv');
+        const lines = (await blob!.text()).replace(/^﻿/, '').split('\r\n');
+        expect(lines[0]).toBe('Judul,Jumlah dilihat,Catatan');
+        expect(lines).toHaveLength(11); // header + 10 baris "terbit" (lintas halaman)
+        expect(lines[1]).toBe('Item 15,140,#15');
+    });
+
+    it('CSV (server): memancarkan export dengan state & kolom tampil, tanpa unduh', async () => {
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+        const w = mountTable({ props: { columns: cols, data: items.slice(0, 10), mode: 'server', total: 15, exportable: true } });
+        await w.find('[data-testid="table-export"]').trigger('click');
+        expect(click).not.toHaveBeenCalled();
+        expect(w.emitted('export')![0]![0]).toEqual({
+            state: { sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize: 10 }, columnFilters: [] },
+            columns: [
+                { id: 'title', label: 'Judul' },
+                { id: 'status', label: 'Status' },
+                { id: 'views', label: 'Jumlah dilihat' },
+                { id: 'catatan', label: 'Catatan' },
+            ],
+        });
+    });
+
+    it('columnToggle=false menyembunyikan menu Kolom; tanpa exportable tidak ada tombol CSV', () => {
+        const w = mountTable({ props: { columns: cols, data: items, columnToggle: false } });
+        expect(w.find('[data-testid="table-columns"]').exists()).toBe(false);
+        expect(w.find('[data-testid="table-export"]').exists()).toBe(false);
     });
 });

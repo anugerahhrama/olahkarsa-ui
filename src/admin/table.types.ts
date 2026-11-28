@@ -1,10 +1,48 @@
 // Tipe AdminDataTable — terpisah dari types.ts karena bergantung pada @tanstack/vue-table (peer opsional).
 // Hanya diekspor lewat `@olahkarsa/ui/admin/table`.
+import type { RowData } from '@tanstack/vue-table';
+import type { Component } from 'vue';
+
+/** Satu opsi filter faceted. `value` dibandingkan dengan nilai sel (`String(getValue())`). */
+export interface AdminFilterOption {
+    label: string;
+    value: string;
+    icon?: Component;
+}
+
+/** Filter faceted per kolom, dideklarasikan lewat `meta.filter`. */
+export interface AdminColumnFilterMeta {
+    /** Judul tombol filter (default: label kolom). */
+    title?: string;
+    /** Wajib di mode server. Mode client: kosong → diturunkan dari nilai unik kolom. */
+    options?: AdminFilterOption[];
+}
+
+declare module '@tanstack/vue-table' {
+    // Nama parameter generic harus sama persis dengan deklarasi table-core.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface ColumnMeta<TData extends RowData, TValue> {
+        /** Nama kolom di menu Kolom, filter, dan header CSV. Default: `header` (kalau string), lalu `id`. */
+        label?: string;
+        /** Tampilkan filter faceted di toolbar untuk kolom ini. */
+        filter?: AdminColumnFilterMeta;
+        /** Nilai CSV kalau berbeda dari `getValue()` (mis. kolom yang hanya punya `cell`). */
+        csv?: (row: TData) => string | number | boolean | null | undefined;
+    }
+}
 
 /** Definisi kolom AdminDataTable (= `ColumnDef` TanStack Table). */
 export type AdminColumnDef<T, V = unknown> = import('@tanstack/vue-table').ColumnDef<T, V>;
 
 export type AdminSortingState = import('@tanstack/vue-table').SortingState;
+/** `[{ id: 'status', value: ['draft', 'terbit'] }]` — filter faceted selalu berupa array nilai. */
+export type AdminColumnFiltersState = import('@tanstack/vue-table').ColumnFiltersState;
+/** `{ views: false }` = kolom `views` disembunyikan. */
+export type AdminColumnVisibilityState = import('@tanstack/vue-table').VisibilityState;
+/** `{ left: ['title'], right: [] }`. */
+export type AdminColumnPinningState = import('@tanstack/vue-table').ColumnPinningState;
+/** Lebar kolom dalam px, `{ title: 240 }`. */
+export type AdminColumnSizingState = import('@tanstack/vue-table').ColumnSizingState;
 
 export interface AdminTablePagination {
     /** Mulai dari 0. */
@@ -17,6 +55,29 @@ export interface AdminTableState {
     sorting: AdminSortingState;
     globalFilter: string;
     pagination: AdminTablePagination;
+    columnFilters: AdminColumnFiltersState;
+}
+
+/**
+ * Tampilan kolom (`v-model:view`) — dipisah dari `AdminTableState` supaya menyembunyikan/menggeser kolom
+ * tidak memicu query ulang di mode server. App boleh menyimpannya (mis. localStorage) untuk preferensi user.
+ */
+export interface AdminTableView {
+    columnVisibility: AdminColumnVisibilityState;
+    columnPinning: AdminColumnPinningState;
+    columnSizing: AdminColumnSizingState;
+}
+
+/** Kolom yang ikut ekspor CSV. */
+export interface AdminExportColumn {
+    id: string;
+    label: string;
+}
+
+/** Payload `export` (mode server): state query + kolom tampil, untuk dipakai bersama `toCsv`. */
+export interface AdminTableExport {
+    state: AdminTableState;
+    columns: AdminExportColumn[];
 }
 
 /** Teks UI AdminDataTable (default Bahasa Indonesia). */
@@ -38,6 +99,13 @@ export interface AdminTableLabels {
     clearSelection: string;
     expand: string;
     rowActions: string;
+    columns: string;
+    pinLeft: string;
+    pinRight: string;
+    resetFilters: string;
+    clearFilter: string;
+    exportCsv: string;
+    resize: string;
 }
 
 /** Baris terpilih, kunci = id baris (`rowKey`), mis. `{ '12': true }`. */

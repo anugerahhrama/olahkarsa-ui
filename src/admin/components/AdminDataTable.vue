@@ -1,17 +1,35 @@
 <script setup lang="ts" generic="T">
-import { pageCount, pageRangeText, valueUpdater } from '#admin/lib/table';
+import AdminTableFacetFilter from '#admin/components/AdminTableFacetFilter.vue';
+import { columnLabel, downloadCsv, pageCount, pageRangeText, toCsv, valueUpdater } from '#admin/lib/table';
 import type {
     AdminColumnDef,
+    AdminColumnFiltersState,
+    AdminColumnPinningState,
+    AdminColumnSizingState,
+    AdminColumnVisibilityState,
+    AdminExportColumn,
     AdminRowSelection,
     AdminSortingState,
     AdminTableDensity,
+    AdminTableExport,
     AdminTableLabels,
     AdminTablePagination,
     AdminTableState,
+    AdminTableView,
 } from '#admin/table.types';
 import { Button } from '#admin/ui/button';
 import { Checkbox } from '#admin/ui/checkbox';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '#admin/ui/dropdown-menu';
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
+    DropdownMenuTrigger,
+} from '#admin/ui/dropdown-menu';
 import { Input } from '#admin/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '#admin/ui/select';
 import { Skeleton } from '#admin/ui/skeleton';
@@ -25,22 +43,28 @@ import {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    Columns3,
+    Download,
     Ellipsis,
     Minus,
+    Pin,
     Search,
+    X,
 } from '@lucide/vue';
-import type { ExpandedState, Header, Row } from '@tanstack/vue-table';
+import type { Column, ColumnSizingInfoState, ExpandedState, FilterFn, Header, Row } from '@tanstack/vue-table';
 import {
     FlexRender,
     getCoreRowModel,
     getExpandedRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
     getFilteredRowModel,
     getPaginationRowModel,
     getSortedRowModel,
     useVueTable,
 } from '@tanstack/vue-table';
 import { useDebounceFn } from '@vueuse/core';
-import { computed, ref, useSlots, watch } from 'vue';
+import { computed, ref, useSlots, watch, type CSSProperties } from 'vue';
 
 const props = withDefaults(
     defineProps<{
@@ -68,6 +92,20 @@ const props = withDefaults(
         density?: AdminTableDensity;
         /** Diisi lewat `@row-click`: baris jadi bisa diklik & dibuka dengan Enter. */
         onRowClick?: (row: T) => void;
+        /** Tampilan kolom (visibilitas, pin, lebar); pakai `v-model:view` untuk menyimpannya. */
+        view?: Partial<AdminTableView>;
+        /** Tombol "Kolom" di toolbar: tampil/sembunyi & sematkan kolom. */
+        columnToggle?: boolean;
+        /** Lebar kolom bisa digeser dari tepi header. */
+        resizable?: boolean;
+        /** Header menempel saat tabel digulir; pakai bersama `maxHeight`. */
+        stickyHeader?: boolean;
+        /** Tinggi maksimum area tabel (mis. `'32rem'`), selebihnya digulir. */
+        maxHeight?: string;
+        /** Tombol "CSV". Client: unduh semua baris terfilter. Server: pancarkan `export`. */
+        exportable?: boolean;
+        csvFilename?: string;
+        csvDelimiter?: string;
     }>(),
     {
         mode: 'client',
@@ -75,12 +113,18 @@ const props = withDefaults(
         searchable: true,
         emptyText: 'Tidak ada data.',
         density: 'normal',
+        columnToggle: true,
+        csvFilename: 'data.csv',
+        csvDelimiter: ',',
     },
 );
 
 const emit = defineEmits<{
     'update:state': [state: AdminTableState];
     'update:selection': [selection: AdminRowSelection];
+    'update:view': [view: AdminTableView];
+    /** Mode server: app mengambil semua baris sesuai `state` lalu memakai `toCsv`/`downloadCsv`. */
+    export: [payload: AdminTableExport];
 }>();
 
 defineSlots<
@@ -116,6 +160,13 @@ const text = computed<AdminTableLabels>(() => ({
     clearSelection: 'Batal pilih',
     expand: 'Buka detail',
     rowActions: 'Aksi',
+    columns: 'Kolom',
+    pinLeft: 'Sematkan kiri',
+    pinRight: 'Sematkan kanan',
+    resetFilters: 'Reset',
+    clearFilter: 'Hapus filter',
+    exportCsv: 'CSV',
+    resize: 'Ubah lebar kolom',
     ...props.labels,
 }));
 
@@ -129,13 +180,29 @@ const EXPAND = '__expand';
 const ACTIONS = '__actions';
 const isSpecial = (id: string) => id === SELECT || id === EXPAND || id === ACTIONS;
 
+// Filter faceted: nilai filter = array string; cocok kalau nilai sel (atau salah satu isinya, bila array) ada di sana.
+const facetFilter: FilterFn<T> = (row, id, value: string[]) => {
+    const cell = row.getValue(id);
+    const values = Array.isArray(cell) ? cell : [cell];
+    return values.some((v) => value.includes(String(v)));
+};
+facetFilter.autoRemove = (value: unknown) => !Array.isArray(value) || value.length === 0;
+
+function withFacetFilter(columns: AdminColumnDef<T, any>[]): AdminColumnDef<T, any>[] {
+    return columns.map((col) => {
+        const children = (col as { columns?: AdminColumnDef<T, any>[] }).columns;
+        if (children) return { ...col, columns: withFacetFilter(children) } as AdminColumnDef<T, any>;
+        return col.meta?.filter && !col.filterFn ? { ...col, filterFn: facetFilter } : col;
+    });
+}
+
 const allColumns = computed<AdminColumnDef<T, any>[]>(() => {
-    const fixed = { enableSorting: false, enableGlobalFilter: false, enableHiding: false } as const;
+    const fixed = { enableSorting: false, enableGlobalFilter: false, enableHiding: false, enablePinning: false, enableResizing: false } as const;
     return [
-        ...(props.selectable ? [{ id: SELECT, ...fixed }] : []),
-        ...(hasExpand.value ? [{ id: EXPAND, ...fixed }] : []),
-        ...props.columns,
-        ...(hasRowActions.value ? [{ id: ACTIONS, ...fixed }] : []),
+        ...(props.selectable ? [{ id: SELECT, size: 40, ...fixed }] : []),
+        ...(hasExpand.value ? [{ id: EXPAND, size: 48, ...fixed }] : []),
+        ...withFacetFilter(props.columns),
+        ...(hasRowActions.value ? [{ id: ACTIONS, size: 56, ...fixed }] : []),
     ];
 });
 
@@ -143,8 +210,31 @@ const sorting = ref<AdminSortingState>(props.state?.sorting ?? []);
 const globalFilter = ref(props.state?.globalFilter ?? '');
 const search = ref(globalFilter.value);
 const pagination = ref<AdminTablePagination>({ pageIndex: 0, pageSize: props.pageSizes[0] ?? 10, ...props.state?.pagination });
+const columnFilters = ref<AdminColumnFiltersState>(props.state?.columnFilters ?? []);
 const rowSelection = ref<AdminRowSelection>({ ...props.selection });
 const expanded = ref<ExpandedState>({});
+
+const columnVisibility = ref<AdminColumnVisibilityState>({ ...props.view?.columnVisibility });
+const columnPinning = ref<AdminColumnPinningState>({ left: [], right: [], ...props.view?.columnPinning });
+const columnSizing = ref<AdminColumnSizingState>({ ...props.view?.columnSizing });
+const columnSizingInfo = ref<ColumnSizingInfoState>({
+    startOffset: null,
+    startSize: null,
+    deltaOffset: null,
+    deltaPercentage: null,
+    isResizingColumn: false,
+    columnSizingStart: [],
+});
+
+// Kolom khusus ikut tersemat begitu ada pin, supaya checkbox/chevron tetap di kiri dan ⋯ di kanan.
+const effectivePinning = computed<AdminColumnPinningState>(() => {
+    const left = (columnPinning.value.left ?? []).filter((id) => !isSpecial(id));
+    const right = (columnPinning.value.right ?? []).filter((id) => !isSpecial(id));
+    if (!left.length && !right.length) return { left: [], right: [] };
+    const lead = [...(props.selectable ? [SELECT] : []), ...(hasExpand.value ? [EXPAND] : [])];
+    return { left: left.length ? [...lead, ...left] : [], right: [...right, ...(hasRowActions.value ? [ACTIONS] : [])] };
+});
+const hasPinned = computed(() => !!(effectivePinning.value.left?.length || effectivePinning.value.right?.length));
 
 // Mode server: state dari app menang (mis. setelah app membaca query string).
 watch(
@@ -157,6 +247,18 @@ watch(
             search.value = s.globalFilter;
         }
         if (s.pagination) pagination.value = { ...pagination.value, ...s.pagination };
+        if (s.columnFilters) columnFilters.value = s.columnFilters;
+    },
+    { deep: true },
+);
+
+watch(
+    () => props.view,
+    (v) => {
+        if (!v) return;
+        if (v.columnVisibility) columnVisibility.value = { ...v.columnVisibility };
+        if (v.columnPinning) columnPinning.value = { left: [], right: [], ...v.columnPinning };
+        if (v.columnSizing) columnSizing.value = { ...v.columnSizing };
     },
     { deep: true },
 );
@@ -169,8 +271,25 @@ watch(
     { deep: true },
 );
 
+function currentState(): AdminTableState {
+    return {
+        sorting: sorting.value,
+        globalFilter: globalFilter.value,
+        pagination: { ...pagination.value },
+        columnFilters: columnFilters.value,
+    };
+}
+
 function emitState() {
-    emit('update:state', { sorting: sorting.value, globalFilter: globalFilter.value, pagination: { ...pagination.value } });
+    emit('update:state', currentState());
+}
+
+function emitView() {
+    emit('update:view', {
+        columnVisibility: { ...columnVisibility.value },
+        columnPinning: { left: [...(columnPinning.value.left ?? [])], right: [...(columnPinning.value.right ?? [])] },
+        columnSizing: { ...columnSizing.value },
+    });
 }
 
 function applyFilter(value: string) {
@@ -216,7 +335,26 @@ const table = useVueTable({
     enableMultiSort: true,
     autoResetPageIndex: false,
     autoResetExpanded: false,
+    get enableColumnResizing() {
+        return !!props.resizable;
+    },
+    columnResizeMode: 'onChange',
     state: {
+        get columnFilters() {
+            return columnFilters.value;
+        },
+        get columnVisibility() {
+            return columnVisibility.value;
+        },
+        get columnPinning() {
+            return effectivePinning.value;
+        },
+        get columnSizing() {
+            return columnSizing.value;
+        },
+        get columnSizingInfo() {
+            return columnSizingInfo.value;
+        },
         get sorting() {
             return sorting.value;
         },
@@ -248,9 +386,39 @@ const table = useVueTable({
         emit('update:selection', { ...rowSelection.value });
     },
     onExpandedChange: (u) => valueUpdater(u, expanded),
+    onColumnFiltersChange: (u) => {
+        valueUpdater(u, columnFilters);
+        pagination.value = { ...pagination.value, pageIndex: 0 };
+        expanded.value = {};
+        emitState();
+    },
+    onColumnVisibilityChange: (u) => {
+        valueUpdater(u, columnVisibility);
+        emitView();
+    },
+    onColumnPinningChange: (u) => {
+        const next = typeof u === 'function' ? u(effectivePinning.value) : u;
+        columnPinning.value = {
+            left: (next.left ?? []).filter((id) => !isSpecial(id)),
+            right: (next.right ?? []).filter((id) => !isSpecial(id)),
+        };
+        emitView();
+    },
+    onColumnSizingChange: (u) => {
+        valueUpdater(u, columnSizing);
+        // Saat digeser, lebar berubah tiap gerakan; view dipancarkan sekali ketika geser selesai.
+        if (!columnSizingInfo.value.isResizingColumn) emitView();
+    },
+    onColumnSizingInfoChange: (u) => {
+        const wasResizing = columnSizingInfo.value.isResizingColumn;
+        valueUpdater(u, columnSizingInfo);
+        if (wasResizing && !columnSizingInfo.value.isResizingColumn) emitView();
+    },
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
     getPaginationRowModel: getPaginationRowModel(),
     getExpandedRowModel: getExpandedRowModel(),
 });
@@ -278,6 +446,109 @@ function clearSelection() {
 
 const cellPadding = computed(() => (props.density === 'compact' ? 'py-1' : 'py-3'));
 
+// ---- Toolbar: filter faceted, menu kolom, CSV ----
+const dataColumns = computed(() => table.getAllLeafColumns().filter((c) => !isSpecial(c.id)));
+const facetColumns = computed(() => dataColumns.value.filter((c) => c.columnDef.meta?.filter && c.getCanFilter()));
+const hideableColumns = computed(() => dataColumns.value.filter((c) => c.getCanHide()));
+const pinnableColumns = computed(() => dataColumns.value.filter((c) => c.getCanPin() && c.getIsVisible()));
+const visibleDataCount = computed(() => dataColumns.value.filter((c) => c.getIsVisible()).length);
+const hasColumnFilters = computed(() => columnFilters.value.length > 0);
+const showToolbar = computed(
+    () =>
+        props.searchable ||
+        !!slots.toolbar ||
+        selectedIds.value.length > 0 ||
+        facetColumns.value.length > 0 ||
+        (props.columnToggle && hideableColumns.value.length > 0) ||
+        props.exportable,
+);
+
+function resetColumnFilters() {
+    table.resetColumnFilters(true);
+}
+
+function togglePin(column: Column<T, unknown>, side: 'left' | 'right', on: boolean) {
+    column.pin(on ? side : false);
+}
+
+function exportColumns(): Column<T, unknown>[] {
+    return table.getVisibleLeafColumns().filter((c) => !isSpecial(c.id) && (c.accessorFn || c.columnDef.meta?.csv));
+}
+
+function exportCsv() {
+    const cols = exportColumns();
+    const columns: AdminExportColumn[] = cols.map((c) => ({ id: c.id, label: columnLabel(c) }));
+    if (isServer.value) {
+        emit('export', { state: currentState(), columns });
+        return;
+    }
+    // Semua baris terfilter & terurut, bukan hanya halaman yang tampil.
+    const rows = table.getPrePaginationRowModel().rows.map((row) =>
+        cols.map((c) => (c.columnDef.meta?.csv ? c.columnDef.meta.csv(row.original) : row.getValue(c.id))),
+    );
+    downloadCsv(props.csvFilename, toCsv(columns.map((c) => c.label), rows, { delimiter: props.csvDelimiter }));
+}
+
+// ---- Lebar, pin, header menempel ----
+const fixedLayout = computed(() => !!props.resizable);
+const tableStyle = computed<CSSProperties | undefined>(() =>
+    fixedLayout.value ? { width: `${table.getTotalSize()}px`, minWidth: '100%' } : undefined,
+);
+
+const EDGE_LEFT = 'inset -1px 0 0 var(--border)';
+const EDGE_RIGHT = 'inset 1px 0 0 var(--border)';
+const EDGE_BOTTOM = 'inset 0 -1px 0 var(--border)';
+
+function columnStyle(column: Column<T, unknown>, isHeader = false): CSSProperties | undefined {
+    const pinned = column.getIsPinned();
+    const style: CSSProperties = {};
+    const shadows: string[] = [];
+    // Kolom tersemat butuh lebar pasti supaya offset sticky kolom berikutnya tepat.
+    if (fixedLayout.value || pinned) {
+        const w = `${column.getSize()}px`;
+        style.width = w;
+        if (pinned) {
+            style.minWidth = w;
+            style.maxWidth = w;
+        }
+    }
+    if (pinned === 'left') {
+        style.left = `${column.getStart('left')}px`;
+        if (column.getIsLastColumn('left')) shadows.push(EDGE_LEFT);
+    } else if (pinned === 'right') {
+        style.right = `${column.getAfter('right')}px`;
+        if (column.getIsFirstColumn('right')) shadows.push(EDGE_RIGHT);
+    }
+    if (isHeader && props.stickyHeader) shadows.push(EDGE_BOTTOM);
+    if (shadows.length) style.boxShadow = shadows.join(', ');
+    return Object.keys(style).length ? style : undefined;
+}
+
+function headClass(header: Header<T, unknown>) {
+    const pinned = !!header.column.getIsPinned();
+    const sticky = props.stickyHeader || pinned;
+    // `sticky` & `relative` sama-sama kelas position (tailwind-merge menyisakan yang terakhir); sticky sudah
+    // menjadi containing block untuk pegangan resize, jadi `relative` hanya untuk header yang tidak sticky.
+    return [
+        isSpecial(header.column.id) && !fixedLayout.value && !pinned ? 'w-px' : undefined,
+        sticky ? 'sticky bg-background' : props.resizable ? 'relative' : undefined,
+        props.stickyHeader ? 'top-0' : undefined,
+        props.stickyHeader && pinned ? 'z-20' : sticky ? 'z-10' : undefined,
+        props.resizable ? 'overflow-hidden text-ellipsis' : undefined,
+    ];
+}
+
+function cellClass(column: Column<T, unknown>) {
+    const pinned = !!column.getIsPinned();
+    return [
+        cellPadding.value,
+        pinned ? 'sticky z-[1] bg-background in-data-[state=selected]:bg-muted' : undefined,
+        fixedLayout.value ? 'overflow-hidden text-ellipsis' : undefined,
+    ];
+}
+
+const scrollStyle = computed<CSSProperties | undefined>(() => (props.maxHeight ? { maxHeight: props.maxHeight } : undefined));
+
 function ariaSort(header: Header<T, unknown>) {
     if (!header.column.getCanSort()) return undefined;
     const dir = header.column.getIsSorted();
@@ -298,12 +569,12 @@ function handleRowKeydown(event: KeyboardEvent, row: Row<T>) {
     props.onRowClick(row.original);
 }
 
-defineExpose({ table, setPageSize, clearSelection });
+defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv });
 </script>
 
 <template>
     <div class="min-w-0 space-y-4" :aria-busy="loading || undefined">
-        <div v-if="searchable || $slots.toolbar || selectedIds.length" class="flex flex-wrap items-center gap-2">
+        <div v-if="showToolbar" class="flex flex-wrap items-center gap-2">
             <div v-if="searchable" class="relative w-full sm:max-w-xs">
                 <Search class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
@@ -315,16 +586,78 @@ defineExpose({ table, setPageSize, clearSelection });
                     data-testid="table-search"
                 />
             </div>
+            <AdminTableFacetFilter
+                v-for="column in facetColumns"
+                :key="column.id"
+                :column="column"
+                :show-counts="!isServer"
+                :clear-text="text.clearFilter"
+                :selected-text="text.selected"
+            />
+            <Button v-if="hasColumnFilters" variant="ghost" size="sm" data-testid="table-reset-filters" @click="resetColumnFilters">
+                {{ text.resetFilters }}
+                <X aria-hidden="true" />
+            </Button>
             <slot name="toolbar" />
-            <div v-if="selectable && selectedIds.length" class="flex flex-wrap items-center gap-2 sm:ml-auto" data-testid="table-bulk">
-                <span class="text-sm font-medium tabular-nums" aria-live="polite">{{ selectedIds.length }} {{ text.selected }}</span>
-                <slot name="bulk-actions" :rows="selectedRows" :ids="selectedIds" :count="selectedIds.length" :clear="clearSelection" />
-                <Button variant="ghost" size="sm" data-testid="table-clear-selection" @click="clearSelection">{{ text.clearSelection }}</Button>
+            <div class="flex flex-wrap items-center gap-2 sm:ml-auto">
+                <div v-if="selectable && selectedIds.length" class="flex flex-wrap items-center gap-2" data-testid="table-bulk">
+                    <span class="text-sm font-medium tabular-nums" aria-live="polite">{{ selectedIds.length }} {{ text.selected }}</span>
+                    <slot name="bulk-actions" :rows="selectedRows" :ids="selectedIds" :count="selectedIds.length" :clear="clearSelection" />
+                    <Button variant="ghost" size="sm" data-testid="table-clear-selection" @click="clearSelection">{{ text.clearSelection }}</Button>
+                </div>
+                <DropdownMenu v-if="columnToggle && hideableColumns.length">
+                    <DropdownMenuTrigger as-child>
+                        <Button variant="outline" size="sm" data-testid="table-columns">
+                            <Columns3 aria-hidden="true" />
+                            {{ text.columns }}
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="min-w-44">
+                        <DropdownMenuLabel>{{ text.columns }}</DropdownMenuLabel>
+                        <DropdownMenuCheckboxItem
+                            v-for="column in hideableColumns"
+                            :key="column.id"
+                            :model-value="column.getIsVisible()"
+                            :disabled="column.getIsVisible() && visibleDataCount <= 1"
+                            :data-testid="`column-toggle-${column.id}`"
+                            @select.prevent
+                            @update:model-value="(v) => column.toggleVisibility(v === true)"
+                        >
+                            {{ columnLabel(column) }}
+                        </DropdownMenuCheckboxItem>
+                        <template v-if="pinnableColumns.length">
+                            <DropdownMenuSeparator />
+                            <DropdownMenuSub v-for="side in ['left', 'right'] as const" :key="side">
+                                <DropdownMenuSubTrigger :data-testid="`pin-menu-${side}`">
+                                    <Pin class="text-muted-foreground" :class="side === 'right' ? '-scale-x-100' : undefined" aria-hidden="true" />
+                                    {{ side === 'left' ? text.pinLeft : text.pinRight }}
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent class="min-w-40">
+                                    <DropdownMenuCheckboxItem
+                                        v-for="column in pinnableColumns"
+                                        :key="column.id"
+                                        :model-value="column.getIsPinned() === side"
+                                        :data-testid="`pin-${side}-${column.id}`"
+                                        @select.prevent
+                                        @update:model-value="(v) => togglePin(column, side, v === true)"
+                                    >
+                                        {{ columnLabel(column) }}
+                                    </DropdownMenuCheckboxItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                        </template>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <Button v-if="exportable" variant="outline" size="sm" :disabled="loading" data-testid="table-export" @click="exportCsv">
+                    <Download aria-hidden="true" />
+                    {{ text.exportCsv }}
+                </Button>
             </div>
         </div>
 
         <div class="min-w-0 overflow-hidden rounded-lg border">
-            <Table>
+            <!-- `style` & data-testid jatuh ke kontainer gulir primitif Table (header menempel butuh max-height di sana). -->
+            <Table :class="fixedLayout ? 'table-fixed' : undefined" :table-style="tableStyle" :style="scrollStyle" data-testid="table-scroll">
                 <TableHeader>
                     <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                         <TableHead
@@ -332,7 +665,9 @@ defineExpose({ table, setPageSize, clearSelection });
                             :key="header.id"
                             :colspan="header.colSpan"
                             :aria-sort="ariaSort(header)"
-                            :class="isSpecial(header.column.id) ? 'w-px' : undefined"
+                            :class="headClass(header)"
+                            :style="columnStyle(header.column, true)"
+                            :data-pinned="header.column.getIsPinned() || undefined"
                         >
                             <Checkbox
                                 v-if="header.column.id === SELECT"
@@ -370,6 +705,20 @@ defineExpose({ table, setPageSize, clearSelection });
                                 </Button>
                                 <FlexRender v-else :render="header.column.columnDef.header" :props="header.getContext()" />
                             </template>
+                            <div
+                                v-if="header.column.getCanResize() && !header.isPlaceholder"
+                                role="separator"
+                                aria-orientation="vertical"
+                                :aria-label="`${text.resize} ${columnLabel(header.column)}`"
+                                :aria-valuenow="header.getSize()"
+                                class="absolute inset-y-0 right-0 w-1.5 cursor-col-resize touch-none select-none hover:bg-border"
+                                :class="header.column.getIsResizing() ? 'bg-primary' : undefined"
+                                :data-testid="`resize-${header.column.id}`"
+                                @mousedown="header.getResizeHandler()($event)"
+                                @touchstart="header.getResizeHandler()($event)"
+                                @dblclick="header.column.resetSize()"
+                                @click.stop
+                            />
                         </TableHead>
                     </TableRow>
                 </TableHeader>
@@ -391,7 +740,13 @@ defineExpose({ table, setPageSize, clearSelection });
                                 @click="handleRowClick($event, row)"
                                 @keydown="handleRowKeydown($event, row)"
                             >
-                                <TableCell v-for="cell in row.getVisibleCells()" :key="cell.id" :class="cellPadding">
+                                <TableCell
+                                    v-for="cell in row.getVisibleCells()"
+                                    :key="cell.id"
+                                    :class="cellClass(cell.column)"
+                                    :style="columnStyle(cell.column)"
+                                    :data-pinned="cell.column.getIsPinned() || undefined"
+                                >
                                     <Checkbox
                                         v-if="cell.column.id === SELECT"
                                         :model-value="row.getIsSelected()"
