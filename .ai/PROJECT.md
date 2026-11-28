@@ -1,0 +1,65 @@
+# @olahkarsa/ui — Project State
+
+Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, Event, Report). Stack: CSS Tailwind v4 (`src/tokens.css`, `src/fonts.css`), dipasang app lewat `github:anugerahhrama/olahkarsa-ui#vX.Y.Z`.
+
+> **Baca file ini + `.ai/rules/` di awal tiap sesi.** Ritual kerja lengkap ada di `AGENTS.md`.
+
+## Cara kerja
+
+- **1 sesi = 1 fitur.** Selesai → update file ini → lapor → user tutup sesi & buka sesi baru untuk fitur berikutnya.
+- **Git:** lokal, branch `develop` · remote: `origin` → github.com/anugerahhrama/olahkarsa-ui. Agent commit 1 fitur = 1 commit di `/wrap`; push & remote = user.
+- **Gate kualitas** (wajib hijau sebelum "selesai", dijalankan penuh sekali di akhir): `npm pack --dry-run`
+- **Test cepat** (selama kerja): `npm pack --dry-run --silent` _(belum ada test runner)_
+- **"Next up"** di bawah selalu menunjuk persis satu fitur → briefing sesi baru bisa sesingkat "lanjut".
+- **Konteks desain:** keputusan di `docs/DECISIONS.md` (D-01…D-16), bahasa visual di `docs/DESIGN-LANGUAGE.md`, mockup di `docs/mockup/index.html`.
+- **Batas ukuran** (file ini dibaca penuh tiap sesi): total ≤ 12 KB · entri fitur di Milestone 1 baris ≤ 100 karakter, tanpa catatan · baris Log sesi ≤ 150 karakter · tiap Known issue 1 baris ≤ 200 karakter · tiap bullet Backlog ≤ 120 karakter. Detail (apa yang dibangun, file, keputusan kecil) → `## Outcome` di `.ai/plans/<slug>.md`, bukan di sini.
+
+## Milestone & fitur
+
+Status: ✅ selesai · 🚧 berjalan · ⬜ belum
+
+Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pindah ke `.ai/archive/milestones.md`.
+
+- ✅ **Fase 0 — Token v0.1.0:** palet brand, radius, font, `tokens.css` + `fonts.css` (tag v0.1.0)
+
+### Milestone 1 — Token v0.2
+
+- ⬜ Perbarui `tokens.css` ke palet D-11, weight D-12, skala & spacing D-13
+
+### Milestone 2 — Komponen bersama
+
+- ⬜ SiteNav, SiteFooter
+- ⬜ ContourHero, ContentCard, HighlightCard
+- ⬜ StatusDot, Countdown, SegmentedFilter, EmptyState
+
+### Milestone 3 — Pilot app
+
+- ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
+
+### 🚧 Next up: Perbarui `src/tokens.css` ke D-11/D-12/D-13
+
+Plan: _(belum — diisi `/kickoff` setelah plan disetujui)_
+
+Lihat detailnya di `## Backlog`.
+
+## Backlog
+
+- **Perbarui tokens.css (v0.2)** — pakai `docs/DESIGN-LANGUAGE.md` §"Pekerjaan lanjutan"
+  - Palet D-11 (`bg-brand-action`, `text-brand-deep`, kuning `#FFB800`) tersedia sebagai utility
+  - Weight font D-12 dan skala/spacing D-13 masuk token
+  - README & `docs/DECISIONS.md` selaras; versi `package.json` naik ke 0.2.0
+- **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
+
+## Known issues
+
+- Belum ada test/lint/build; gate hanya `npm pack --dry-run`.
+- shadcn belum terpasang (`components.json` tidak ada) padahal D-15 menetapkan komponen = shadcn default; rule UI kit belum ditulis.
+- README.md, `docs/DECISIONS.md`, `docs/DESIGN-LANGUAGE.md`, `docs/mockup/` ada perubahan belum di-commit sebelum workflow dipasang.
+
+## Log sesi
+
+Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-sesi.md`.
+
+| Tanggal | Fitur | Ringkasan |
+| --- | --- | --- |
+| 2026-11-29 | Setup workflow | `/newproject`: workflow session-per-feature dipasang (brownfield) |
