@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     AdminBrand,
+    AdminDataTable,
     AdminDonutChart,
     AdminGoalProgress,
     AdminOverviewChart,
@@ -10,12 +11,18 @@ import {
     AdminStatCard,
     DropdownMenuItem,
     type AdminChartSeries,
+    type AdminColumnDef,
     type AdminDonutSlice,
     type AdminGoal,
     type AdminNavGroup,
+    type AdminRowSelection,
+    type AdminTableDensity,
+    type AdminTableState,
 } from '#admin/index';
+import { Badge } from '#admin/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#admin/ui/card';
 import { Button } from '#admin/ui/button';
-import { BarChart3, Bell, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
+import { BarChart3, Bell, Pencil, Trash2, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 const path = ref(location.hash.slice(1) || '/admin');
@@ -82,6 +89,57 @@ const goals: AdminGoal[] = [
     { label: 'Leads baru', value: 38, target: 50 },
     { label: 'Berita terbit', value: 9, target: 8 },
 ];
+
+interface Post {
+    id: number;
+    title: string;
+    category: string;
+    status: 'Terbit' | 'Draf';
+    views: number;
+    date: string;
+}
+const categories = ['Program', 'Kemitraan', 'Riset', 'Acara'];
+const posts: Post[] = Array.from({ length: 32 }, (_, i) => ({
+    id: i + 1,
+    title: ['Pelatihan UMKM', 'Kolaborasi CSR', 'Laporan dampak', 'Lokakarya desa', 'Forum mitra'][i % 5] + ` #${i + 1}`,
+    category: categories[i % 4]!,
+    status: i % 3 === 0 ? 'Draf' : 'Terbit',
+    views: (i * 137) % 2400,
+    date: `2026-${String(11 - (i % 11)).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
+}));
+const postColumns: AdminColumnDef<Post>[] = [
+    { accessorKey: 'title', header: 'Judul' },
+    { accessorKey: 'category', header: 'Kategori' },
+    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'views', header: 'Dilihat', cell: ({ getValue }) => (getValue() as number).toLocaleString('id-ID') },
+    { accessorKey: 'date', header: 'Tanggal' },
+];
+
+const selection = ref<AdminRowSelection>({});
+const density = ref<AdminTableDensity>('normal');
+const lastAction = ref('');
+const onAction = (msg: string) => (lastAction.value = msg);
+
+// Contoh mode server: "API" disimulasikan dengan setTimeout.
+const serverRows = ref<Post[]>([]);
+const serverTotal = ref(0);
+const serverLoading = ref(false);
+function fetchPosts(state: AdminTableState) {
+    serverLoading.value = true;
+    setTimeout(() => {
+        let rows = posts.filter((p) => p.title.toLowerCase().includes(state.globalFilter.toLowerCase()));
+        const sort = state.sorting[0];
+        if (sort) {
+            const key = sort.id as keyof Post;
+            rows = [...rows].sort((a, b) => (a[key] > b[key] ? 1 : -1) * (sort.desc ? -1 : 1));
+        }
+        const { pageIndex, pageSize } = state.pagination;
+        serverTotal.value = rows.length;
+        serverRows.value = rows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+        serverLoading.value = false;
+    }, 600);
+}
+fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize: 5 } });
 </script>
 
 <template>
@@ -135,5 +193,63 @@ const goals: AdminGoal[] = [
         <div class="grid gap-4 xl:grid-cols-3">
             <AdminGoalProgress title="Target bulanan" description="November 2026" :goals="goals" :loading="loading" />
         </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Berita terbaru</CardTitle>
+                <CardDescription>Mode client — seleksi + aksi massal, menu ⋯, expand, klik baris, Shift-klik untuk sortir ganda</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p v-if="lastAction" class="mb-3 text-xs text-muted-foreground" data-testid="last-action">Aksi terakhir: {{ lastAction }}</p>
+                <AdminDataTable
+                    v-model:selection="selection"
+                    :columns="postColumns"
+                    :data="posts"
+                    :loading="loading"
+                    :row-key="(p) => String(p.id)"
+                    :density="density"
+                    selectable
+                    search-placeholder="Cari berita…"
+                    @row-click="(p) => onAction(`buka ${p.title}`)"
+                >
+                    <template #toolbar>
+                        <Button variant="outline" size="sm" @click="density = density === 'normal' ? 'compact' : 'normal'">
+                            {{ density === 'normal' ? 'Rapatkan' : 'Longgarkan' }}
+                        </Button>
+                    </template>
+                    <template #bulk-actions="{ count, clear }">
+                        <Button variant="destructive" size="sm" @click="onAction(`hapus ${count} berita`); clear()"><Trash2 /> Hapus</Button>
+                    </template>
+                    <template #cell-status="{ value }">
+                        <Badge :variant="value === 'Terbit' ? 'default' : 'secondary'">{{ value }}</Badge>
+                    </template>
+                    <template #expanded="{ row }">
+                        <p class="text-sm text-muted-foreground">
+                            Ringkasan “{{ row.title }}” — kategori {{ row.category }}, dilihat {{ row.views.toLocaleString('id-ID') }} kali sejak {{ row.date }}.
+                        </p>
+                    </template>
+                    <template #row-actions="{ row }">
+                        <DropdownMenuItem @select="onAction(`edit ${row.title}`)"><Pencil /> Edit</DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" @select="onAction(`hapus ${row.title}`)"><Trash2 /> Hapus</DropdownMenuItem>
+                    </template>
+                </AdminDataTable>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <CardTitle>Arsip berita</CardTitle>
+                <CardDescription>Mode server — data diambil ulang dari update:state (simulasi 600 ms)</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <AdminDataTable
+                    mode="server"
+                    :columns="postColumns"
+                    :data="serverRows"
+                    :total="serverTotal"
+                    :loading="serverLoading"
+                    :page-sizes="[5, 10, 20]"
+                    @update:state="fetchPosts"
+                />
+            </CardContent>
+        </Card>
     </AdminShell>
 </template>

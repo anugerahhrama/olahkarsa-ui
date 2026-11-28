@@ -38,9 +38,11 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
 - ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
-- ⬜ DataTable (client & server), ConfirmDialog, FormSection, EmptyState admin
+- ✅ DataTable (client & server) + seleksi, aksi baris, expand
+- ⬜ DataTable lanjutan (kolom, filter faceted, CSV)
+- ⬜ ConfirmDialog, FormSection, EmptyState admin
 
-### 🚧 Next up: DataTable admin (client & server) — Milestone 4
+### 🚧 Next up: DataTable lanjutan — Milestone 4
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
@@ -48,8 +50,7 @@ Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptySt
 
 ## Backlog
 
-- **DataTable admin** — `AdminDataTable` mode client (sort/filter/paginate lokal) & server (props + event)
-  - Acceptance dirinci saat /kickoff; ikuti `.ai/rules/admin-vue.md`
+- **DataTable lanjutan** — tampil/sembunyi kolom, filter per kolom (faceted), pin & lebar kolom, header menempel, CSV
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.2.0** — user buat tag `v0.2.0` & push; app ganti ref (README §Rilis)
 - **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
@@ -57,6 +58,7 @@ Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptySt
 ## Known issues
 
 - Belum ada linter/formatter (eslint/prettier); gate = typecheck + vitest + `npm pack --dry-run`.
+- `#admin/index` mengimpor statis Unovis & @tanstack/vue-table (peer opsional): app tanpa paket itu gagal resolve impor apa pun dari `/admin`.
 - Admin memakai `--primary #009DFB`: tombol putih di atasnya kontras 2,9:1 (gagal AA, lihat DESIGN-LANGUAGE §Kontras).
 - Komponen landing (D-15) belum ada di paket; `components.json` repo ini hanya untuk primitif admin di `src/admin/ui`.
 
@@ -66,6 +68,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | DataTable admin | AdminDataTable client/server + seleksi, aksi baris, expand, multi-sort, nomor halaman; 65 test hijau |
 | 2026-11-29 | Token v0.2 | Palet D-11, tipografi D-16, whitespace D-13, .theme-landing; v0.2.0, 38 test hijau |
 | 2026-11-29 | Chart admin | OverviewChart (tab), DonutChart, GoalProgress via Unovis + dashboard playground; 31 test hijau |
 | 2026-11-29 | Fondasi admin | `@olahkarsa/ui/admin`: AdminShell ala Zenith, search ⌘K, StatCard+sparkline; 20 test hijau |

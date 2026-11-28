@@ -24,6 +24,7 @@
     },
     "peerDependencies": {
         "@lucide/vue": "^1.73.0",
+        "@tanstack/vue-table": "^8.20.0",
         "@unovis/ts": "^1.6.0",
         "@unovis/vue": "^1.6.0",
         "@vueuse/core": "^12.8.0 || ^13.0.0 || ^14.0.0 || ^15.0.0",
@@ -61,11 +62,15 @@
         },
         "vue": {
             "optional": true
+        },
+        "@tanstack/vue-table": {
+            "optional": true
         }
     },
     "devDependencies": {
         "@lucide/vue": "^1.83.0",
         "@tailwindcss/vite": "^4.3.5",
+        "@tanstack/vue-table": "^8.21.3",
         "@unovis/ts": "^1.8.1",
         "@unovis/vue": "^1.8.1",
         "@vitejs/plugin-vue": "^6.0.11",

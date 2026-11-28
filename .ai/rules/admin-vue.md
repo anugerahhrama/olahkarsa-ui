@@ -15,3 +15,5 @@ paths:
 - Chart (Unovis): item grid/flex yang berisi chart wajib `min-w-0`, kalau tidak lebar SVG yang terukur sebelumnya mendorong layout melebar (luber di mobile).
 - Unovis mendefinisikan ulang `--vis-*` di elemennya sendiri dan dark mode-nya pakai `body.theme-dark`, bukan `.dark`. Mengoper `--vis-*` dari container tidak berpengaruh; warnai lewat selektor + `!` (mis. `[&_text[class*='central-label']]:!fill-foreground`). Warna seri pakai `chartColor()` (`var(--chart-N)`).
 - Test komponen chart: stub `Vis*` di `global.stubs` (happy-dom tidak bisa mengukur SVG); logika angka diuji lewat `#admin/lib/chart`.
+- Komponen generic (`<script setup generic="T">`, mis. `AdminDataTable`): `mount()` di test tidak bisa menginstansiasi T (jatuh ke `unknown`, props error di vue-tsc). Mount lewat helper bertipe longgar (`mount(Komponen as any, options)`).
+- Tabel: pakai `@tanstack/vue-table` (peer opsional) dan perluas `AdminDataTable` — jangan buat tabel kedua. Kolom khusus (`__select`, `__expand`, `__actions`) dirender di template; checkbox indeterminate wajib diberi ikon `Minus` lewat slot (primitif selalu menampilkan `Check`).
