@@ -39,17 +39,19 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 - ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
 - ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
 - ✅ DataTable (client & server) + seleksi, aksi baris, expand
+- ⬜ Subpath `/admin/charts` & `/admin/table` (peer opsional terpisah)
 - ⬜ DataTable lanjutan (kolom, filter faceted, CSV)
 - ⬜ ConfirmDialog, FormSection, EmptyState admin
 
-### 🚧 Next up: DataTable lanjutan — Milestone 4
+### 🚧 Next up: Subpath `/admin/charts` & `/admin/table` — Milestone 4
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptyState admin.
+Lihat detailnya di `## Backlog`. Sesudahnya: DataTable lanjutan, lalu ConfirmDialog, FormSection, EmptyState admin.
 
 ## Backlog
 
+- **Subpath admin** — chart (Unovis) ke `/admin/charts`, tabel (tanstack) ke `/admin/table`; breaking → naik minor + README
 - **DataTable lanjutan** — tampil/sembunyi kolom, filter per kolom (faceted), pin & lebar kolom, header menempel, CSV
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.2.0** — user buat tag `v0.2.0` & push; app ganti ref (README §Rilis)
@@ -58,7 +60,7 @@ Lihat detailnya di `## Backlog`. Sesudahnya: ConfirmDialog, FormSection, EmptySt
 ## Known issues
 
 - Belum ada linter/formatter (eslint/prettier); gate = typecheck + vitest + `npm pack --dry-run`.
-- `#admin/index` mengimpor statis Unovis & @tanstack/vue-table (peer opsional): app tanpa paket itu gagal resolve impor apa pun dari `/admin`.
+- `#admin/index` mengimpor statis Unovis & @tanstack/vue-table (peer opsional): app tanpa paket itu gagal resolve impor apa pun dari `/admin` (diputuskan: pecah ke subpath).
 - Admin memakai `--primary #009DFB`: tombol putih di atasnya kontras 2,9:1 (gagal AA, lihat DESIGN-LANGUAGE §Kontras).
 - Komponen landing (D-15) belum ada di paket; `components.json` repo ini hanya untuk primitif admin di `src/admin/ui`.
 

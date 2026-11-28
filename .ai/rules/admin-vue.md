@@ -17,3 +17,4 @@ paths:
 - Test komponen chart: stub `Vis*` di `global.stubs` (happy-dom tidak bisa mengukur SVG); logika angka diuji lewat `#admin/lib/chart`.
 - Komponen generic (`<script setup generic="T">`, mis. `AdminDataTable`): `mount()` di test tidak bisa menginstansiasi T (jatuh ke `unknown`, props error di vue-tsc). Mount lewat helper bertipe longgar (`mount(Komponen as any, options)`).
 - Tabel: pakai `@tanstack/vue-table` (peer opsional) dan perluas `AdminDataTable` — jangan buat tabel kedua. Kolom khusus (`__select`, `__expand`, `__actions`) dirender di template; checkbox indeterminate wajib diberi ikon `Minus` lewat slot (primitif selalu menampilkan `Check`).
+- Komponen yang butuh peer opsional berat (Unovis, @tanstack/vue-table) diekspor lewat subpath sendiri (`/admin/charts`, `/admin/table`), bukan dari `#admin/index` — supaya app yang tidak memasangnya tetap bisa memakai `/admin` (keputusan user 2026-11-29).
