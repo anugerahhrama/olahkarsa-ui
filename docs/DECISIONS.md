@@ -1,6 +1,6 @@
 # Keputusan Fase 0 — Penyelarasan Brand Ekosistem Olahkarsa
 
-> Status: **Disepakati 2026-11-10** (kecuali yang ditandai _Terbuka_).
+> Status: **Disepakati 2026-11-10** (kecuali yang ditandai _Terbuka_). **Fase 2 (2026-11-12):** D-10 sampai D-14 di akhir dokumen memperbarui D-02, D-03, D-04, dan menutup D-09.
 > Cakupan: `ok-group-app` (Group), `compro-v4` (Consulting), `olahkarsa-blog`, `olahkarsa-event-v2`, `insight-report`.
 > Implementasi token: [`src/tokens.css`](../src/tokens.css).
 
@@ -23,6 +23,8 @@ Semua entitas memakai **satu primary `#009DFB`**. Pembeda antar entitas hanya ad
 **Alasan:** mark logo sudah identik di semua entitas. Kalau tiap app punya warna UI sendiri, kesan "satu grup" justru melemah.
 
 ## D-02 · Palet inti
+
+> **Diperbarui oleh D-11 (2026-11-12).** Peran action, deep, surface, border, dan accent kini memakai palet Group. Tabel di bawah disimpan sebagai riwayat.
 
 | Token Tailwind | Hex | Peran |
 |---|---|---|
@@ -49,6 +51,8 @@ Gradasi resmi: `bg-brand-gradient` = `#009DFB → #004AFF` (135°).
 
 ## D-03 · Kuning `#FECC00`: aksen terbatas
 
+> **Diperbarui oleh D-11.** Kuning UI kini `#FFB800`, dan pemakaiannya dipersempit: hanya penanda "berikutnya/terbaru" dan hashtag kampanye. `#FECC00` tetap untuk titik di logo.
+
 **Boleh dipakai untuk:**
 - badge "Baru"/"Live"
 - titik atau garis dekoratif
@@ -63,6 +67,8 @@ Gradasi resmi: `bg-brand-gradient` = `#009DFB → #004AFF` (135°).
 Kalau ada teks di atas kuning, pakai `ink-100` (`#101010`), yang kontrasnya 12.5:1.
 
 ## D-04 · Tipografi
+
+> **Diperbarui oleh D-12.** Weight 300 kembali dimuat untuk teks isi.
 
 Satu font untuk semua app: **Inter Tight**, weight 400 / 500 / 600 / 700. Dimuat dari Bunny Fonts lewat `@olahkarsa/ui/fonts.css`, atau satu `<link>` yang sama di tiap app.
 
@@ -88,6 +94,7 @@ Karena itu paket bersama memakai nama **`ink-10` … `ink-100`**. Group memperta
 - Radius dasar `--radius: 0.5rem` (8px), mengikuti Group. Varian `rounded-sm/md/lg` diturunkan dari nilai ini.
 - Tombol `rounded-btn` = 12px.
 - Consulting saat ini memakai 0.75rem dan akan ikut disesuaikan.
+- **Fase 2 (D-15):** di tema landing, `rounded-btn` digantikan `rounded-md` bawaan shadcn (tetap 12px karena `--radius` landing 14px).
 
 ## D-07 · Distribusi: repo paket `olahkarsa-ui`
 
@@ -122,7 +129,9 @@ Kunci-kunci ini dibaca lewat `config/olahkarsa.php` (dibuat di Fase 1). Kunci la
 - Group: `INSIGHT_*_SITE_URL`.
 - Event: `env('API_URL')` yang dipanggil langsung di Blade.
 
-## D-09 · Kontras warna: _Terbuka_, perlu keputusan desainer
+## D-09 · Kontras warna: ~~_Terbuka_~~ **Diputuskan lewat D-11**
+
+> Tombol dan tautan memakai `#0047C2` (7,8:1), warna yang memang sudah dipakai tombol di landing Group. `#009DFB` tidak lagi dipakai sebagai latar teks.
 
 Hasil cek kontras WCAG 2.1 AA (minimal 4.5:1 untuk teks normal, 3:1 untuk teks besar):
 
@@ -157,3 +166,108 @@ Sampai diputuskan, `tokens.css` sudah menyiapkan `--primary-strong` (`#0069A7`) 
    - pisahkan navbar & footer dari `Welcome.vue`
    - buat `config/olahkarsa.php`
 3. Evaluasi hasilnya, lalu lanjut ke komponen shell (v0.2).
+
+---
+
+# Fase 2 — Remake UI (disepakati 2026-11-12)
+
+Rincian lengkap dan spesifikasi komponen ada di [DESIGN-LANGUAGE.md](DESIGN-LANGUAGE.md). Acuan visualnya di [mockup/index.html](mockup/index.html).
+
+## D-10 · Sumber bahasa visual
+
+- **Warna** diambil dari **OK Group**, yaitu warna yang benar-benar dipakai di landing Group.
+- **Gaya huruf** diambil dari **OK Event**: Inter Tight, judul tebal dengan tracking rapat, isi tipis dengan leading lega.
+- **Ukuran huruf dan whitespace** diambil dari **Climo**.
+- **UI dan komponen** dirancang baru. Tidak meniru Climo (glass pill, orbit, Poppins, navy) maupun template Zenith.
+
+Cakupan: Group, Consulting, Blog, Event, Report. **Nusantara tidak termasuk.** Layout Blog, Event, dan Report dipertahankan. Perubahan layout hanya berupa rekomendasi yang disetujui per poin.
+
+**Alasan:** pemilik produk menyukai layout Blog/Event/Report dan nuansa ruang Climo, tetapi ingin identitas Olahkarsa sendiri, bukan tiruan Climo.
+
+## D-11 · Palet diperluas dari Group
+
+| Token (rencana v0.2) | Hex | Menggantikan | Peran |
+|---|---|---|---|
+| `brand` / `primary` | `#009DFB` | — | Logo, ikon, tautan aktif, ring fokus. Bukan latar teks |
+| `brand-action` | `#0047C2` | `brand-hover #0069A7` (untuk tombol/tautan) | Tombol utama, teks tautan |
+| `brand-deep` | `#003875` | `brand-pressed #003454` | Latar hero, judul section, hover tombol |
+| `brand-sky` | `#38BDF8` | baru | Garis kontur, gradien hero |
+| `brand-surface` | `#F8FCFF` | `#F5FBFF` | Latar kotak info dan section terang |
+| `brand-border` | `#BEDEFD` | `#CCEBFE` | Border kartu aktif dan kotak info |
+| `brand-glow` | `#E8F3FF` | baru | Inner glow kartu saat hover |
+| `brand-accent` | `#FFB800` | `#FECC00` (di UI) | Penanda "berikutnya/terbaru" dan hashtag saja |
+
+- `#004AFF` (gradasi logo) dan `#FECC00` (titik logo) tetap dipakai di aset logo, tetapi tidak di UI.
+- Tabel pemetaan di D-02 yang memetakan `#F8FCFF`, `#E8F3FF`, dan `#BEDEFD` ke token lama tidak berlaku lagi. Warna-warna itu kini jadi token sendiri.
+- **Belum diterapkan di `src/tokens.css`.** Ini pekerjaan v0.2.
+
+## D-12 · Tipografi: gaya OK Event
+
+Inter Tight dengan weight **300 / 400 / 500 / 600 / 700**. Weight 300 kembali dimuat, yang mengubah D-04.
+
+- Judul: 700, tracking `-0.025em`, leading 1.25.
+- Isi: 300, leading 1.625.
+- Tombol dan label: 500–600.
+- Tidak ada label berhuruf kapital penuh.
+
+## D-13 · Skala huruf dan whitespace: Climo
+
+- **Skala huruf:** hero 36px (48px mulai `md`), section 30px, kartu 18px, isi 16px, meta 14px.
+- **Lebar konten:** ~~1152px~~ **1280px** (`max-w-7xl`), sama dengan lebar navbar. Direvisi 2026-11-12 bersama D-15.
+- **Gutter:** 16px, atau 24px mulai `md`.
+- **Jarak antar-section:** 96px, atau 128px mulai `md`.
+- **Jarak lain:** kepala section ke konten 48px, grid dan padding kartu 24px.
+
+## D-14 · Radius berjenjang — _dicabut oleh D-15_
+
+~~Tombol 12px (tetap, D-06), kartu 18px, hero dan kartu highlight 28px. Radius dasar `--radius` 8px tetap dipakai untuk input kecil dan komponen shadcn.~~
+
+Diganti satu `--radius` per tema (D-15). Nilainya hampir sama: tombol 12, kartu 18, hero 24px.
+
+## D-15 · Komponen = shadcn default, brand lewat variabel tema
+
+Disepakati 2026-11-12. Komponen landing memakai **komponen shadcn-vue apa adanya** (varian dan ukuran bawaan). Identitas brand masuk hanya lewat **variabel tema**, bukan wrapper atau kelas override.
+
+- **Scope tema:** kelas `.theme-landing` di root layout landing. Admin dan `:root` tetap memakai tema dasar (`--primary` `#009DFB`, `--radius` 8px).
+- **Portal:** konten yang di-teleport ke `<body>` (Sheet, Dialog, DropdownMenu, NavigationMenu, Popover) berada di luar root layout. Konten itu wajib diberi kelas `theme-landing` juga.
+- **Jangan override kelas komponen** (warna, radius, tinggi, font). Kalau tampilannya perlu berubah, ubah variabel tema. Kelas layout seperti `w-full` dan `shrink-0` boleh.
+- **Satu radius:** `--radius` landing 14px, lalu turunannya `sm` 10 · `md` 12 (tombol) · `lg` 14 · `xl` 18 (kartu). Hero memakai `rounded-3xl` (24px). `--radius-xl = calc(var(--radius) + 4px)` didefinisikan di `@theme`. `2xl` sengaja tidak diturunkan supaya admin tidak ikut berubah.
+
+| Variabel shadcn (`.theme-landing`) | Nilai | Token D-11 |
+|---|---|---|
+| `--primary` / `--primary-foreground` | `#0047C2` / `#FFFFFF` | `brand-action` |
+| `--ring` | `#009DFB` | `brand` (ring fokus) |
+| `--secondary` / `--secondary-foreground` | `#FFFFFF` / `#003875` | tombol di latar gelap (`brand-deep` sebagai teks) |
+| `--accent` / `--accent-foreground` | `#F8FCFF` / `#003875` | `brand-surface` (hover outline/ghost) |
+| `--radius` | `0.875rem` | — |
+
+Pemetaan varian dari wrapper lama: `primary` → `default`, `ghost` → `outline`, `light` → `secondary`. Ukuran h-11 → `lg`, h-[38px] → `default`.
+
+Token `brand-*` (D-11) tetap ada untuk warna yang bukan komponen, misalnya latar hero, gradien, dan judul section.
+
+**Alasan:** wrapper (`SiteButton`/`SiteCard`) menggandakan API shadcn dan menimpa kelasnya. Kalau tema yang diubah, semua komponen shadcn (termasuk yang belum dipakai) langsung ikut brand, dan paket v0.2 cukup mengirim variabel.
+
+## D-16 · Judul ringan, ukuran tetap kecil; shadow tombol dari Figma
+
+Disepakati 2026-11-24 oleh pemilik produk. **Mengubah weight di D-12**; ukuran D-13 tetap.
+
+Figma Group (Home Page V1) memakai judul besar yang ringan (H1 56/500, H2 48/400–500), sedangkan D-12/D-13 memakai judul kecil yang tebal (700). Yang dipilih: **ukuran kecil dari D-13 + weight ringan**, karena kesannya lebih minimalis dan elegan.
+
+| Token | Ukuran | Leading | Tracking | Weight | Untuk |
+|---|---|---|---|---|---|
+| `text-display` / `text-display-lg` | 36 / 48px (`md`) | 1.15 | -0.025em | 500 | Judul hero |
+| `text-heading` | 30px | 1.2 | -0.02em | 500 | Judul section |
+| `text-heading-sm` | 24px | 1.25 | -0.015em | 500 | Judul kartu besar, angka stat |
+| `text-title` | 18px | 1.4 | -0.01em | 500 | Judul kartu |
+
+- Isi tetap 300, tombol dan label tetap bawaan shadcn.
+- Token ditulis sebagai `--text-*` beserta sub-variabel `--line-height`, `--letter-spacing`, dan `--font-weight` (Tailwind v4), jadi satu kelas sudah lengkap. Komponen tidak menulis `font-bold` atau tracking manual.
+- **Shadow tombol** dari variable Figma `Button Primary - Shadow` dan `Button White - Shadow`: varian `default` memakai ring `#B8D2FF` + `0 4px 6px rgb(0 70 190 / .32)`, varian `secondary` memakai ring `#E4E4E2` + `0 4px 6px rgb(100 100 111 / .32)`. Diterapkan sebagai aturan tema `.theme-landing` (tidak meng-override kelas, sesuai D-15).
+- Implementasi acuan: `ok-group-app` `resources/css/app.css`. Kandidat untuk v0.2 bersama blok `.theme-landing`.
+
+## Langkah berikutnya (Fase 2)
+
+1. Sesi terpisah di `ok-group-app`: fondasi token dan komponen dasar, lalu remake landing Group per halaman.
+2. Setelah pola di Group stabil, angkat token dan komponen ke `olahkarsa-ui` v0.2. Blok `.theme-landing` (D-15) adalah kandidat utama untuk v0.2.
+3. Lanjutkan ke Consulting, Blog, Event, dan Report, lalu admin dashboard bergaya Zenith dari blok shadcn-vue.
+

@@ -2,7 +2,7 @@
 
 Design tokens dan (mulai v0.2) komponen bersama untuk semua app Olahkarsa: Group, Consulting, Blog, Event, dan Report.
 
-Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md).
+Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bahasa visual remake UI (Fase 2) ada di [docs/DESIGN-LANGUAGE.md](docs/DESIGN-LANGUAGE.md), dengan acuan visual di [docs/mockup/index.html](docs/mockup/index.html).
 
 ## Pasang
 
