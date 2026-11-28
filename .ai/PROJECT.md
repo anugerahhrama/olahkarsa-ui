@@ -39,21 +39,16 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 ### Milestone 4 — Paket admin (`@olahkarsa/ui/admin`, Vue)
 
 - ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
-- ⬜ Chart (area/bar shadcn-vue) + dashboard contoh di playground
+- ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
 - ⬜ DataTable (client & server), ConfirmDialog, FormSection, EmptyState admin
 
-### 🚧 Next up: Chart admin (Overview + tab, donut, progress target) + dashboard contoh
+### 🚧 Next up: Perbarui tokens.css ke v0.2 (palet D-11, weight D-12, skala & spacing D-13)
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`. Sesudahnya: tokens v0.2.
+Lihat detailnya di `## Backlog`. Sesudahnya: DataTable admin (Milestone 4).
 
 ## Backlog
-
-- **Chart admin** — pola ala Zenith, dibangun sendiri dari shadcn-vue chart; tema `--chart-*` dari tokens.css
-  - Kartu Overview: area chart bulanan + tab (mis. Pendapatan/Pesanan/Profit)
-  - Donut sumber trafik dengan legenda persen; progress target (Monthly Goals)
-  - Dashboard contoh di playground; test + typecheck hijau
 
 - **Perbarui tokens.css (v0.2)** — pakai `docs/DESIGN-LANGUAGE.md` §"Pekerjaan lanjutan"
   - Palet D-11 (`bg-brand-action`, `text-brand-deep`, kuning `#FFB800`) tersedia sebagai utility
@@ -73,5 +68,6 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Chart admin | OverviewChart (tab), DonutChart, GoalProgress via Unovis + dashboard playground; 31 test hijau |
 | 2026-11-29 | Fondasi admin | `@olahkarsa/ui/admin`: AdminShell ala Zenith, search ⌘K, StatCard+sparkline; 20 test hijau |
 | 2026-11-29 | Setup workflow | `/newproject`: workflow session-per-feature dipasang (brownfield) |

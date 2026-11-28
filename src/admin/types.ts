@@ -41,3 +41,32 @@ export type AdminLinkComponent = string | Component;
 
 /** Warna aksen kartu/ikon, dipetakan ke token status di tokens.css. */
 export type AdminTone = 'primary' | 'success' | 'warning' | 'error' | 'info';
+
+/** Indeks warna chart, dipetakan ke token `--chart-1…5` di tokens.css. */
+export type AdminChartColor = 1 | 2 | 3 | 4 | 5;
+
+/** Formatter angka untuk nilai chart (mis. rupiah, persen). */
+export type AdminValueFormat = (value: number) => string;
+
+/** Satu deret (satu tab) di kartu Overview. Panjang `data` sama dengan `labels`. */
+export interface AdminChartSeries {
+    key: string;
+    label: string;
+    data: number[];
+    format?: AdminValueFormat;
+    color?: AdminChartColor;
+}
+
+export interface AdminDonutSlice {
+    label: string;
+    value: number;
+    /** Default urut `--chart-1…5` sesuai posisi. */
+    color?: AdminChartColor;
+}
+
+export interface AdminGoal {
+    label: string;
+    value: number;
+    target: number;
+    format?: AdminValueFormat;
+}

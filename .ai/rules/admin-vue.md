@@ -12,3 +12,6 @@ paths:
 - Kelas warna ditulis lengkap di peta statis (`src/admin/lib/tone.ts`), jangan dirakit (`bg-${tone}`), supaya terbaca pemindai Tailwind.
 - Paket tidak bergantung pada router/Inertia: tautan lewat `AdminLink` (`linkComponent` dari provide/inject), status `active` dari app.
 - Jangan override kelas warna/radius/tinggi primitif di `src/admin/ui` (D-15). Komposit hanya menambah kelas layout/spacing.
+- Chart (Unovis): item grid/flex yang berisi chart wajib `min-w-0`, kalau tidak lebar SVG yang terukur sebelumnya mendorong layout melebar (luber di mobile).
+- Unovis mendefinisikan ulang `--vis-*` di elemennya sendiri dan dark mode-nya pakai `body.theme-dark`, bukan `.dark`. Mengoper `--vis-*` dari container tidak berpengaruh; warnai lewat selektor + `!` (mis. `[&_text[class*='central-label']]:!fill-foreground`). Warna seri pakai `chartColor()` (`var(--chart-N)`).
+- Test komponen chart: stub `Vis*` di `global.stubs` (happy-dom tidak bisa mengukur SVG); logika angka diuji lewat `#admin/lib/chart`.

@@ -24,6 +24,8 @@
     },
     "peerDependencies": {
         "@lucide/vue": "^1.73.0",
+        "@unovis/ts": "^1.6.0",
+        "@unovis/vue": "^1.6.0",
         "@vueuse/core": "^12.8.0 || ^13.0.0 || ^14.0.0 || ^15.0.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -33,6 +35,12 @@
         "vue": "^3.5.0"
     },
     "peerDependenciesMeta": {
+        "@unovis/ts": {
+            "optional": true
+        },
+        "@unovis/vue": {
+            "optional": true
+        },
         "@lucide/vue": {
             "optional": true
         },
@@ -58,6 +66,8 @@
     "devDependencies": {
         "@lucide/vue": "^1.83.0",
         "@tailwindcss/vite": "^4.3.5",
+        "@unovis/ts": "^1.8.1",
+        "@unovis/vue": "^1.8.1",
         "@vitejs/plugin-vue": "^6.0.11",
         "@vue/test-utils": "^2.6.0",
         "@vueuse/core": "^15.1.0",

@@ -275,6 +275,7 @@ Disepakati 2026-11-29. Admin semua app memakai satu set komponen dari paket ini,
 - **Router-agnostic:** tautan dirender lewat prop `linkComponent` (default `a`, app Inertia mengoper `Link`). Status aktif item ditentukan app.
 - **Tema admin = tema dasar `:root`/`.dark`** dari `tokens.css` (D-15). Tidak ada kelas tema admin dan kelas primitif tidak di-override.
 - Peer dependency khusus admin ditandai optional, supaya app yang hanya memakai token tidak terganggu.
+- **Chart memakai primitif `chart` shadcn-vue (Unovis, `@unovis/vue` + `@unovis/ts` sebagai peer optional)**, diwarnai token `--chart-1…5`. Disepakati 2026-11-29 saat membangun Overview/donut; sparkline tetap SVG buatan sendiri.
 
 **Alasan:** satu sumber untuk pola admin (sidebar berkelompok, top bar, KPI) di semua app, tanpa membebani paket dengan build step.
 

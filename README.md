@@ -38,12 +38,14 @@ Butuh Tailwind CSS v4.
 
 ## Admin dashboard (`@olahkarsa/ui/admin`)
 
-Komponen Vue untuk admin semua app, dengan pola ala Zenith yang dibangun sendiri (kode dan aset template tidak disalin): `AdminShell` (sidebar dengan grup yang bisa dilipat, top bar, breadcrumb, menu user), `AdminBrand`, `AdminSearchTrigger` (⌘K), `AdminPageHeader`, `AdminStatCard` (chip ikon bertone + sparkline), dan `AdminSparkline`. Paket mengirim source `.vue`, yang di-compile Vite di app. Alasannya ada di D-17.
+Komponen Vue untuk admin semua app, dengan pola ala Zenith yang dibangun sendiri (kode dan aset template tidak disalin): `AdminShell` (sidebar dengan grup yang bisa dilipat, top bar, breadcrumb, menu user), `AdminBrand`, `AdminSearchTrigger` (⌘K), `AdminPageHeader`, `AdminStatCard` (chip ikon bertone + sparkline), `AdminSparkline`, serta chart dashboard: `AdminOverviewChart` (area chart bulanan dengan tab per series), `AdminDonutChart` (donut + legenda persen), dan `AdminGoalProgress` (progress capaian target). Paket mengirim source `.vue`, yang di-compile Vite di app. Alasannya ada di D-17.
 
 Syarat app: Vue 3.5, Vite, Tailwind v4, dan peer dependency berikut.
 
 ```bash
 npm i reka-ui @lucide/vue @vueuse/core class-variance-authority clsx tailwind-merge tw-animate-css
+# hanya kalau memakai AdminOverviewChart / AdminDonutChart:
+npm i @unovis/vue @unovis/ts
 ```
 
 ```css
@@ -87,6 +89,7 @@ const nav: AdminNavGroup[] = [
 - **Grup nav** berlabel bisa dilipat (`collapsible: false` untuk mematikan, `defaultOpen: false` untuk tertutup di awal). Saat sidebar diciutkan ke ikon, semua item tetap tampil.
 - **Pencarian:** `AdminSearchTrigger` hanya memancarkan `open` (klik atau ⌘K/Ctrl+K). Command palette disediakan app.
 - **`tone`** pada `AdminStatCard`: `primary` · `success` · `warning` · `error` · `info`, dipetakan ke token status di `tokens.css`.
+- **Chart:** `AdminOverviewChart` menerima `labels` (sumbu X) dan `series` (`{ key, label, data, format?, color? }`, satu tab per series; `v-model:active` opsional). Total di kartu = jumlah deret aktif. `AdminDonutChart` menerima `slices` (`{ label, value, color? }`). `AdminGoalProgress` menerima `goals` (`{ label, value, target, format? }`), persen dijepit 0–100. `color` = 1–5 → token `--chart-1…5`; tanpa `color`, warna urut posisi.
 - **Status sidebar** disimpan di cookie `sidebar_state`. Untuk SSR, oper `:default-open`.
 - **Tema** memakai `:root`/`.dark` dari `tokens.css`. Dark mode aktif lewat kelas `.dark` di `<html>`.
 
