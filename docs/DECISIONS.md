@@ -265,6 +265,19 @@ Figma Group (Home Page V1) memakai judul besar yang ringan (H1 56/500, H2 48/400
 - **Shadow tombol** dari variable Figma `Button Primary - Shadow` dan `Button White - Shadow`: varian `default` memakai ring `#B8D2FF` + `0 4px 6px rgb(0 70 190 / .32)`, varian `secondary` memakai ring `#E4E4E2` + `0 4px 6px rgb(100 100 111 / .32)`. Diterapkan sebagai aturan tema `.theme-landing` (tidak meng-override kelas, sesuai D-15).
 - Implementasi acuan: `ok-group-app` `resources/css/app.css`. Kandidat untuk v0.2 bersama blok `.theme-landing`.
 
+## D-17 · Paket admin: komponen Vue di `@olahkarsa/ui/admin`
+
+Disepakati 2026-11-29. Admin semua app memakai satu set komponen dari paket ini, tidak lagi menyalin layout starter kit per app.
+
+- **Distribusi = source SFC tanpa build.** `exports["./admin"]` menunjuk `src/admin/index.ts`, dan Vite di app yang meng-compile. Dengan begitu tidak perlu `dist` yang ikut di-commit maupun `prepare` saat pemasangan `github:…#tag`.
+- **Primitif shadcn-vue (new-york-v4) disimpan di dalam paket** (`src/admin/ui`). Komposit admin tidak bergantung pada `@/components/ui` milik app.
+- **Impor internal memakai subpath imports** `#admin/*` (`package.json` `imports`), sehingga app tidak perlu alias.
+- **Router-agnostic:** tautan dirender lewat prop `linkComponent` (default `a`, app Inertia mengoper `Link`). Status aktif item ditentukan app.
+- **Tema admin = tema dasar `:root`/`.dark`** dari `tokens.css` (D-15). Tidak ada kelas tema admin dan kelas primitif tidak di-override.
+- Peer dependency khusus admin ditandai optional, supaya app yang hanya memakai token tidak terganggu.
+
+**Alasan:** satu sumber untuk pola admin (sidebar berkelompok, top bar, KPI) di semua app, tanpa membebani paket dengan build step.
+
 ## Langkah berikutnya (Fase 2)
 
 1. Sesi terpisah di `ok-group-app`: fondasi token dan komponen dasar, lalu remake landing Group per halaman.

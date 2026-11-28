@@ -1,6 +1,6 @@
 # @olahkarsa/ui — Project State
 
-Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, Event, Report). Stack: CSS Tailwind v4 (`src/tokens.css`, `src/fonts.css`), dipasang app lewat `github:anugerahhrama/olahkarsa-ui#vX.Y.Z`.
+Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, Event, Report). Stack: CSS Tailwind v4 (`src/tokens.css`, `src/fonts.css`) + komponen admin Vue/shadcn-vue (`src/admin`, D-17), dipasang app lewat `github:anugerahhrama/olahkarsa-ui#vX.Y.Z`.
 
 > **Baca file ini + `.ai/rules/` di awal tiap sesi.** Ritual kerja lengkap ada di `AGENTS.md`.
 
@@ -8,10 +8,10 @@ Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, E
 
 - **1 sesi = 1 fitur.** Selesai → update file ini → lapor → user tutup sesi & buka sesi baru untuk fitur berikutnya.
 - **Git:** lokal, branch `develop` · remote: `origin` → github.com/anugerahhrama/olahkarsa-ui. Agent commit 1 fitur = 1 commit di `/wrap`; push & remote = user.
-- **Gate kualitas** (wajib hijau sebelum "selesai", dijalankan penuh sekali di akhir): `npm pack --dry-run`
-- **Test cepat** (selama kerja): `npm pack --dry-run --silent` _(belum ada test runner)_
+- **Gate kualitas** (wajib hijau sebelum "selesai", dijalankan penuh sekali di akhir): `npm run typecheck && npm test -- --reporter=dot && npm pack --dry-run`
+- **Test cepat** (selama kerja): `npx vitest run tests/<area> --reporter=dot` (+ `npx vue-tsc --noEmit`)
 - **"Next up"** di bawah selalu menunjuk persis satu fitur → briefing sesi baru bisa sesingkat "lanjut".
-- **Konteks desain:** keputusan di `docs/DECISIONS.md` (D-01…D-16), bahasa visual di `docs/DESIGN-LANGUAGE.md`, mockup di `docs/mockup/index.html`.
+- **Konteks desain:** keputusan di `docs/DECISIONS.md` (D-01…D-17), bahasa visual di `docs/DESIGN-LANGUAGE.md`, mockup di `docs/mockup/index.html`.
 - **Batas ukuran** (file ini dibaca penuh tiap sesi): total ≤ 12 KB · entri fitur di Milestone 1 baris ≤ 100 karakter, tanpa catatan · baris Log sesi ≤ 150 karakter · tiap Known issue 1 baris ≤ 200 karakter · tiap bullet Backlog ≤ 120 karakter. Detail (apa yang dibangun, file, keputusan kecil) → `## Outcome` di `.ai/plans/<slug>.md`, bukan di sini.
 
 ## Milestone & fitur
@@ -36,13 +36,24 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
 
-### 🚧 Next up: Perbarui `src/tokens.css` ke D-11/D-12/D-13
+### Milestone 4 — Paket admin (`@olahkarsa/ui/admin`, Vue)
 
-Plan: _(belum — diisi `/kickoff` setelah plan disetujui)_
+- ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
+- ⬜ Chart (area/bar shadcn-vue) + dashboard contoh di playground
+- ⬜ DataTable (client & server), ConfirmDialog, FormSection, EmptyState admin
 
-Lihat detailnya di `## Backlog`.
+### 🚧 Next up: Chart admin (Overview + tab, donut, progress target) + dashboard contoh
+
+Plan: _(belum — diisi /kickoff setelah plan disetujui)_
+
+Lihat detailnya di `## Backlog`. Sesudahnya: tokens v0.2.
 
 ## Backlog
+
+- **Chart admin** — pola ala Zenith, dibangun sendiri dari shadcn-vue chart; tema `--chart-*` dari tokens.css
+  - Kartu Overview: area chart bulanan + tab (mis. Pendapatan/Pesanan/Profit)
+  - Donut sumber trafik dengan legenda persen; progress target (Monthly Goals)
+  - Dashboard contoh di playground; test + typecheck hijau
 
 - **Perbarui tokens.css (v0.2)** — pakai `docs/DESIGN-LANGUAGE.md` §"Pekerjaan lanjutan"
   - Palet D-11 (`bg-brand-action`, `text-brand-deep`, kuning `#FFB800`) tersedia sebagai utility
@@ -52,9 +63,9 @@ Lihat detailnya di `## Backlog`.
 
 ## Known issues
 
-- Belum ada test/lint/build; gate hanya `npm pack --dry-run`.
-- shadcn belum terpasang (`components.json` tidak ada) padahal D-15 menetapkan komponen = shadcn default; rule UI kit belum ditulis.
-- README.md, `docs/DECISIONS.md`, `docs/DESIGN-LANGUAGE.md`, `docs/mockup/` ada perubahan belum di-commit sebelum workflow dipasang.
+- Belum ada linter/formatter (eslint/prettier); gate = typecheck + vitest + `npm pack --dry-run`.
+- Admin memakai `--primary #009DFB`: tombol putih di atasnya kontras 2,9:1 (gagal AA, lihat DESIGN-LANGUAGE §Kontras).
+- Komponen landing (D-15) belum ada di paket; `components.json` repo ini hanya untuk primitif admin di `src/admin/ui`.
 
 ## Log sesi
 
@@ -62,4 +73,5 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Fondasi admin | `@olahkarsa/ui/admin`: AdminShell ala Zenith, search ⌘K, StatCard+sparkline; 20 test hijau |
 | 2026-11-29 | Setup workflow | `/newproject`: workflow session-per-feature dipasang (brownfield) |

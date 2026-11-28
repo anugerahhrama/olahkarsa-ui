@@ -36,6 +36,62 @@ Butuh Tailwind CSS v4.
 | Status | `bg-success-surface text-success-pressed`, `bg-error`, `bg-warning-surface`, `bg-info` |
 | Radius | `rounded-lg` (8px), `rounded-btn` (12px) |
 
+## Admin dashboard (`@olahkarsa/ui/admin`)
+
+Komponen Vue untuk admin semua app, dengan pola ala Zenith yang dibangun sendiri (kode dan aset template tidak disalin): `AdminShell` (sidebar dengan grup yang bisa dilipat, top bar, breadcrumb, menu user), `AdminBrand`, `AdminSearchTrigger` (⌘K), `AdminPageHeader`, `AdminStatCard` (chip ikon bertone + sparkline), dan `AdminSparkline`. Paket mengirim source `.vue`, yang di-compile Vite di app. Alasannya ada di D-17.
+
+Syarat app: Vue 3.5, Vite, Tailwind v4, dan peer dependency berikut.
+
+```bash
+npm i reka-ui @lucide/vue @vueuse/core class-variance-authority clsx tailwind-merge tw-animate-css
+```
+
+```css
+/* resources/css/app.css (lanjutan dari blok Pasang) */
+@import '@olahkarsa/ui/admin.css'; /* Tailwind memindai kelas komponen paket */
+
+/* Base layer standar shadcn. Biasanya sudah ada di app starter kit Laravel. */
+@layer base {
+    * { @apply border-border outline-ring/50; }
+    body { @apply bg-background text-foreground font-sans; }
+}
+```
+
+```vue
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { AdminBrand, AdminPageHeader, AdminSearchTrigger, AdminShell, AdminStatCard, DropdownMenuItem, type AdminNavGroup } from '@olahkarsa/ui/admin';
+import { Eye, LayoutGrid, Newspaper } from '@lucide/vue';
+
+const nav: AdminNavGroup[] = [
+    { label: 'Overview', items: [{ title: 'Dashboard', href: '/admin', icon: LayoutGrid, active: true }] },
+    { label: 'Konten', items: [{ title: 'Berita', href: '/admin/news', icon: Newspaper, badge: 3 }] },
+    { label: 'Lainnya', defaultOpen: false, items: [/* … */] },
+];
+</script>
+
+<template>
+    <AdminShell :nav="nav" :user="{ name: 'Siti', role: 'Admin' }" :link-component="Link">
+        <template #brand><AdminBrand name="Olahkarsa" subtitle="Dashboard" href="/admin" /></template>
+        <template #search><AdminSearchTrigger placeholder="Cari…" @open="paletteOpen = true" /></template>
+        <template #topbar-actions>…tombol aksi, tema, notifikasi…</template>
+        <template #user-menu><DropdownMenuItem @click="logout">Keluar</DropdownMenuItem></template>
+        <AdminPageHeader title="Dashboard" description="Ringkasan 30 hari terakhir" />
+        <AdminStatCard label="Pengunjung" value="12.480" :delta="12.5" delta-label="dari bulan lalu" :icon="Eye" tone="primary" :trend="[8, 9, 7, 10, 12]" />
+    </AdminShell>
+</template>
+```
+
+- **Router:** paket tidak bergantung pada Inertia. Oper `Link` lewat `link-component` (default `<a>`). Status `active` tiap item nav ditentukan app.
+- **Slot `AdminShell`:** `default` (isi halaman), `brand`, `search`, `topbar-actions`, `user-menu`, dan `sidebar-footer`.
+- **Grup nav** berlabel bisa dilipat (`collapsible: false` untuk mematikan, `defaultOpen: false` untuk tertutup di awal). Saat sidebar diciutkan ke ikon, semua item tetap tampil.
+- **Pencarian:** `AdminSearchTrigger` hanya memancarkan `open` (klik atau ⌘K/Ctrl+K). Command palette disediakan app.
+- **`tone`** pada `AdminStatCard`: `primary` · `success` · `warning` · `error` · `info`, dipetakan ke token status di `tokens.css`.
+- **Status sidebar** disimpan di cookie `sidebar_state`. Untuk SSR, oper `:default-open`.
+- **Tema** memakai `:root`/`.dark` dari `tokens.css`. Dark mode aktif lewat kelas `.dark` di `<html>`.
+
+Pengembangan lokal: `npm run dev` (playground di `playground/`), `npm test`, `npm run typecheck`. Primitif shadcn-vue ada di `src/admin/ui` dan di-generate dengan `npx shadcn-vue@2.9.0 add <nama>`. Setelah generate, cek bahwa impornya memakai `#admin/...`, bukan `cn`.
+
 ## Rilis
 
 1. Ubah token dan catat alasannya di `docs/DECISIONS.md`.

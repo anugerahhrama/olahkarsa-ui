@@ -1,0 +1,16 @@
+@import '../src/fonts.css';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '../src/tokens.css';
+@import '../src/admin.css';
+@source "./";
+
+/* Base layer standar shadcn — di app konsumen sudah ada di app.css (lihat README §Admin). */
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground font-sans;
+    }
+}
