@@ -70,3 +70,21 @@ export interface AdminGoal {
     target: number;
     format?: AdminValueFormat;
 }
+
+/** `destructive` (default) untuk hapus/arsip; `default` untuk konfirmasi biasa. */
+export type AdminConfirmTone = 'destructive' | 'default';
+
+export interface AdminConfirmOptions {
+    title: string;
+    description?: string;
+    /** Default `'Hapus'`. */
+    confirmText?: string;
+    /** Default `'Batal'`. */
+    cancelText?: string;
+    tone?: AdminConfirmTone;
+    /**
+     * Dijalankan saat tombol konfirmasi diklik. Kalau mengembalikan Promise, tombol masuk status
+     * loading dan dialog baru tertutup setelah selesai; kalau reject, dialog tetap terbuka.
+     */
+    action?: () => unknown;
+}

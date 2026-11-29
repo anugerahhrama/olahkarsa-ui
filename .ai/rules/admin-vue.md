@@ -8,7 +8,7 @@ paths:
 # Paket admin Vue (D-17)
 
 - Impor internal wajib lewat subpath `#admin/*` (`package.json` `imports`), jangan `@/` atau path relatif lintas folder. Alias `@/` milik app konsumen tidak ada di paket.
-- Generate primitif: `npx shadcn-vue@2.9.0 add <nama>`. CLI salah membaca alias utils: ganti `from "cn"` → `from "#admin/lib/utils"` dan hapus dependensi `cn` yang ditambahkan CLI ke `package.json`.
+- Generate primitif: `yes n | npx shadcn-vue@2.9.0 add <nama>` (tanpa `yes n` CLI macet di prompt overwrite primitif yang sudah ada, mis. button). CLI salah membaca alias utils: ganti `from "cn"` → `from "#admin/lib/utils"` dan hapus dependensi `cn` yang ditambahkan CLI ke `package.json`.
 - Kelas warna ditulis lengkap di peta statis (`src/admin/lib/tone.ts`), jangan dirakit (`bg-${tone}`), supaya terbaca pemindai Tailwind.
 - Paket tidak bergantung pada router/Inertia: tautan lewat `AdminLink` (`linkComponent` dari provide/inject), status `active` dari app.
 - Jangan override kelas warna/radius/tinggi primitif di `src/admin/ui` (D-15). Komposit hanya menambah kelas layout/spacing.
@@ -22,3 +22,5 @@ paths:
 - `cn()` (tailwind-merge) menyisakan satu kelas `position`: `sticky` + `relative` → `sticky` hilang. Elemen sticky sudah jadi containing block untuk anak `absolute`, jadi jangan tambah `relative` di sana. Bug ini tidak tertangkap happy-dom — cek `getComputedStyle(...).position` di browser.
 - AdminDataTable: state query (`update:state`: sorting, globalFilter, pagination, columnFilters) dipisah dari tampilan kolom (`v-model:view`: visibility, pinning, sizing) supaya UI kolom tidak memicu fetch di mode server. Fitur tampilan baru masuk `AdminTableView`, bukan `AdminTableState`.
 - Test dropdown reka-ui: menu dibuka dengan `click()` pada trigger (bukan pointerdown), mount `attachTo: document.body`, cari item lewat `document.querySelector` (konten di-portal), lalu `await flushPromises()`.
+- Prop berisi fungsi jangan dinamai `onX` (mis. `onConfirm`): Vue memperlakukannya sebagai listener `@x` dan bentrok dengan emit `x`. Pakai nama lain (`action`).
+- Dialog konfirmasi: pakai `useConfirm()` / `AdminConfirmDialog` (Host sudah dipasang AdminShell), jangan bikin dialog baru. Dialog reka tanpa Description → oper `aria-describedby: undefined` ke Content supaya tidak muncul warning a11y.

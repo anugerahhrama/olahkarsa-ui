@@ -23,6 +23,7 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 - ✅ **Fase 0 — Token v0.1.0:** palet brand, radius, font, `tokens.css` + `fonts.css` (tag v0.1.0)
 
 - ✅ Milestone 1 — Token v0.2 (1 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
+- ✅ Milestone 4 — Paket admin (6 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
 
 ### Milestone 2 — Komponen bersama
 
@@ -34,24 +35,18 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
 
-### Milestone 4 — Paket admin (`@olahkarsa/ui/admin`, Vue)
+### Milestone 5 — Admin lanjutan
 
-- ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
-- ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
-- ✅ DataTable (client & server) + seleksi, aksi baris, expand
-- ✅ Subpath `/admin/charts` & `/admin/table` (peer opsional terpisah)
-- ✅ DataTable lanjutan (kolom, filter faceted, pin & lebar, header menempel, CSV)
-- ⬜ ConfirmDialog, FormSection, EmptyState admin
+- ⬜ Facet dengan kotak cari (Popover + Command)
 
-### 🚧 Next up: ConfirmDialog, FormSection, EmptyState admin — Milestone 4
+### 🚧 Next up: Facet dengan kotak cari — Milestone 5
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`. Fitur terakhir Milestone 4.
+Lihat detailnya di `## Backlog`.
 
 ## Backlog
 
-- **ConfirmDialog, FormSection, EmptyState admin** — dialog konfirmasi (aksi destruktif), seksi form berjudul, keadaan kosong
 - **Facet dengan kotak cari** — Popover + Command bila opsi filter tabel banyak (>15)
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
@@ -69,6 +64,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
 | 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |
 | 2026-11-29 | Subpath admin | `/admin/charts` & `/admin/table` terpisah, inti bebas Unovis/TanStack, v0.3.0; 69 test hijau |
 | 2026-11-29 | DataTable admin | AdminDataTable client/server + seleksi, aksi baris, expand, multi-sort, nomor halaman; 65 test hijau |

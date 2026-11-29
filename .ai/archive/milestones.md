@@ -3,3 +3,12 @@
 ## Milestone 1 — Token v0.2 (selesai 2026-11-29)
 
 - ✅ Perbarui `tokens.css` ke palet D-11, weight D-12, skala & spacing D-13 — plan: `.ai/plans/token-v02.md`
+
+## Milestone 4 — Paket admin `@olahkarsa/ui/admin`, Vue (selesai 2026-11-29)
+
+- ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
+- ✅ Chart (Overview area+tab, donut, progress target) + dashboard contoh di playground
+- ✅ DataTable (client & server) + seleksi, aksi baris, expand
+- ✅ Subpath `/admin/charts` & `/admin/table` (peer opsional terpisah)
+- ✅ DataTable lanjutan (kolom, filter faceted, pin & lebar, header menempel, CSV)
+- ✅ ConfirmDialog, FormSection, EmptyState admin — plan: `.ai/plans/admin-confirm-form-empty.md`

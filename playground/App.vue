@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import {
     AdminBrand,
+    AdminConfirmDialog,
+    AdminEmptyState,
+    AdminFormSection,
     AdminGoalProgress,
     AdminPageHeader,
     AdminSearchTrigger,
     AdminShell,
     AdminStatCard,
     DropdownMenuItem,
+    useConfirm,
     type AdminChartSeries,
     type AdminDonutSlice,
     type AdminGoal,
@@ -25,9 +29,10 @@ import {
     type AdminTableView,
 } from '#admin/table';
 import { Badge } from '#admin/ui/badge';
+import { Input } from '#admin/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#admin/ui/card';
 import { Button } from '#admin/ui/button';
-import { BarChart3, Bell, CircleCheck, CircleDashed, Pencil, Trash2, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
+import { BarChart3, Bell, CalendarX2, CircleCheck, CircleDashed, Pencil, Trash2, Briefcase, Calendar, Eye, Handshake, Inbox, LayoutGrid, LogOut, Mail, Moon, Newspaper, Plus, Sun, UsersRound } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 const path = ref(location.hash.slice(1) || '/admin');
@@ -131,11 +136,33 @@ const serverColumns: AdminColumnDef<Post>[] = postColumns.map((c) =>
         : c,
 );
 
+const postList = ref<Post[]>(posts);
+
 const selection = ref<AdminRowSelection>({});
 const view = ref<Partial<AdminTableView>>({ columnPinning: { left: ['title'] } });
 const density = ref<AdminTableDensity>('normal');
 const lastAction = ref('');
 const onAction = (msg: string) => (lastAction.value = msg);
+
+// Konfirmasi imperatif: dialog menunggu "API" (800 ms) sebelum tertutup.
+const confirm = useConfirm();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function removePost(post: Post) {
+    const ok = await confirm({
+        title: `Hapus “${post.title}”?`,
+        description: 'Berita akan dihapus permanen dan tidak bisa dikembalikan.',
+        action: () => wait(800),
+    });
+    if (!ok) return onAction(`batal hapus ${post.title}`);
+    postList.value = postList.value.filter((p) => p.id !== post.id);
+    onAction(`hapus ${post.title}`);
+}
+function removeSelected(clear: () => void) {
+    const ids = new Set(Object.keys(selection.value).filter((k) => selection.value[k]));
+    postList.value = postList.value.filter((p) => !ids.has(String(p.id)));
+    onAction(`hapus ${ids.size} berita`);
+    clear();
+}
 
 // Contoh mode server: "API" disimulasikan dengan setTimeout.
 const serverRows = ref<Post[]>([]);
@@ -239,7 +266,7 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                     exportable
                     csv-filename="berita.csv"
                     :columns="postColumns"
-                    :data="posts"
+                    :data="postList"
                     :loading="loading"
                     :row-key="(p) => String(p.id)"
                     :density="density"
@@ -253,7 +280,19 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                         </Button>
                     </template>
                     <template #bulk-actions="{ count, clear }">
-                        <Button variant="destructive" size="sm" @click="onAction(`hapus ${count} berita`); clear()"><Trash2 /> Hapus</Button>
+                        <AdminConfirmDialog
+                            :title="`Hapus ${count} berita?`"
+                            description="Semua berita terpilih akan dihapus permanen."
+                            :confirm-text="`Hapus ${count}`"
+                            @confirm="removeSelected(clear)"
+                        >
+                            <template #trigger>
+                                <Button variant="destructive" size="sm"><Trash2 /> Hapus</Button>
+                            </template>
+                        </AdminConfirmDialog>
+                    </template>
+                    <template #empty>
+                        <AdminEmptyState :bordered="false" :icon="Newspaper" title="Tidak ada berita" description="Coba ubah kata kunci atau filter." />
                     </template>
                     <template #cell-status="{ value }">
                         <Badge :variant="value === 'Terbit' ? 'default' : 'secondary'">{{ value }}</Badge>
@@ -265,7 +304,7 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                     </template>
                     <template #row-actions="{ row }">
                         <DropdownMenuItem @select="onAction(`edit ${row.title}`)"><Pencil /> Edit</DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" @select="onAction(`hapus ${row.title}`)"><Trash2 /> Hapus</DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" @select="removePost(row)"><Trash2 /> Hapus</DropdownMenuItem>
                     </template>
                 </AdminDataTable>
             </CardContent>
@@ -289,5 +328,32 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                 />
             </CardContent>
         </Card>
+        <div class="grid gap-4 xl:grid-cols-3">
+            <AdminEmptyState
+                class="xl:col-span-1"
+                :icon="CalendarX2"
+                title="Belum ada agenda"
+                description="Agenda yang dijadwalkan akan tampil di sini."
+            >
+                <template #actions>
+                    <Button variant="ghost"><Plus /> Tambah agenda</Button>
+                </template>
+            </AdminEmptyState>
+        </div>
+        <AdminPageHeader title="Pengaturan" description="Contoh AdminFormSection (split & stacked)." />
+        <AdminFormSection title="Profil" description="Nama dan email yang tampil di dashboard.">
+            <label class="grid gap-2 text-sm font-medium">Nama <Input default-value="Siti Nur Aisyah" /></label>
+            <label class="grid gap-2 text-sm font-medium">Email <Input type="email" default-value="siti@olahkarsa.com" /></label>
+            <template #actions>
+                <Button variant="outline">Batal</Button>
+                <Button @click="onAction('simpan profil')">Simpan</Button>
+            </template>
+        </AdminFormSection>
+        <AdminFormSection layout="stacked" title="Keamanan" description="Ganti kata sandi akun admin.">
+            <label class="grid gap-2 text-sm font-medium">Kata sandi baru <Input type="password" autocomplete="new-password" /></label>
+            <template #actions>
+                <Button @click="onAction('simpan keamanan')">Perbarui</Button>
+            </template>
+        </AdminFormSection>
     </AdminShell>
 </template>

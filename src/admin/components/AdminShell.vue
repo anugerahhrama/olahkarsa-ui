@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminConfirmHost from '#admin/components/AdminConfirmHost.vue';
 import AdminSidebar from '#admin/components/AdminSidebar.vue';
 import AdminTopbar from '#admin/components/AdminTopbar.vue';
 import { provideAdminLink } from '#admin/context';
@@ -41,5 +42,6 @@ provideAdminLink(props.linkComponent);
                 <slot />
             </main>
         </SidebarInset>
+        <AdminConfirmHost />
     </SidebarProvider>
 </template>
