@@ -6,6 +6,14 @@ export function valueUpdater<T>(updaterOrValue: Updater<T>, ref: Ref<T>) {
     ref.value = typeof updaterOrValue === 'function' ? (updaterOrValue as (old: T) => T)(ref.value) : updaterOrValue;
 }
 
+/** Filter faceted dengan opsi lebih dari ini otomatis mendapat kotak cari. */
+export const FACET_SEARCH_THRESHOLD = 15;
+
+/** Kotak cari filter faceted: `searchable` eksplisit menang, selain itu otomatis bila opsi > ambang. */
+export function facetSearchable(meta: { searchable?: boolean } | undefined, optionCount: number): boolean {
+    return meta?.searchable ?? optionCount > FACET_SEARCH_THRESHOLD;
+}
+
 /** Jumlah halaman; minimal 1 supaya "halaman 1 dari 1" tetap valid saat kosong. */
 export function pageCount(total: number, pageSize: number): number {
     if (pageSize <= 0) return 1;

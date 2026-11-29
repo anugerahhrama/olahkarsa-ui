@@ -16,6 +16,8 @@ export interface AdminColumnFilterMeta {
     title?: string;
     /** Wajib di mode server. Mode client: kosong → diturunkan dari nilai unik kolom. */
     options?: AdminFilterOption[];
+    /** Kotak cari di atas daftar opsi. Default: otomatis bila opsi > 15 (`FACET_SEARCH_THRESHOLD`). */
+    searchable?: boolean;
 }
 
 declare module '@tanstack/vue-table' {
@@ -104,6 +106,10 @@ export interface AdminTableLabels {
     pinRight: string;
     resetFilters: string;
     clearFilter: string;
+    /** Placeholder kotak cari filter faceted. */
+    filterSearch: string;
+    /** Teks saat pencarian opsi filter tidak menemukan apa pun. */
+    noOptions: string;
     exportCsv: string;
     resize: string;
 }

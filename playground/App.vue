@@ -105,15 +105,22 @@ interface Post {
     id: number;
     title: string;
     category: string;
+    region: string;
     status: 'Terbit' | 'Draf';
     views: number;
     date: string;
 }
 const categories = ['Program', 'Kemitraan', 'Riset', 'Acara'];
+// > 15 opsi → filter faceted otomatis mendapat kotak cari.
+const regions = [
+    'Aceh', 'Bali', 'Banten', 'Bengkulu', 'DI Yogyakarta', 'DKI Jakarta', 'Gorontalo', 'Jambi', 'Jawa Barat', 'Jawa Tengah',
+    'Jawa Timur', 'Kalimantan Barat', 'Kalimantan Timur', 'Lampung', 'Maluku', 'NTB', 'NTT', 'Papua', 'Riau', 'Sulawesi Selatan',
+];
 const posts: Post[] = Array.from({ length: 32 }, (_, i) => ({
     id: i + 1,
     title: ['Pelatihan UMKM', 'Kolaborasi CSR', 'Laporan dampak', 'Lokakarya desa', 'Forum mitra'][i % 5] + ` #${i + 1}`,
     category: categories[i % 4]!,
+    region: regions[(i * 7) % regions.length]!,
     status: i % 3 === 0 ? 'Draf' : 'Terbit',
     views: (i * 137) % 2400,
     date: `2026-${String(11 - (i % 11)).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
@@ -121,6 +128,7 @@ const posts: Post[] = Array.from({ length: 32 }, (_, i) => ({
 const postColumns: AdminColumnDef<Post>[] = [
     { accessorKey: 'title', header: 'Judul', size: 220 },
     { accessorKey: 'category', header: 'Kategori', meta: { filter: {} } },
+    { accessorKey: 'region', header: 'Wilayah', meta: { filter: { options: regions.map((r) => ({ label: r, value: r })) } } },
     {
         accessorKey: 'status',
         header: 'Status',

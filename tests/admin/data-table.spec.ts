@@ -387,6 +387,64 @@ describe('AdminDataTable kolom, filter, pin, CSV', () => {
         expect(labels).toEqual(['draft5', 'terbit10']);
     });
 
+    describe('kotak cari facet', () => {
+        const regions = Array.from({ length: 16 }, (_, i) => ({ label: `Wilayah ${String.fromCharCode(65 + i)}`, value: `w${i}` }));
+        const regionCols = (filter: Record<string, unknown>): AdminColumnDef<Item>[] => [
+            { accessorKey: 'title', header: 'Judul' },
+            { id: 'region', accessorFn: (r) => `w${r.id % 16}`, header: 'Wilayah', meta: { filter } },
+        ];
+        const optionLabels = (id: string) =>
+            [...document.querySelectorAll(`[data-testid="facet-option-${id}"]`)].map((o) => o.textContent?.replace(/\s+/g, ' ').trim());
+
+        it('≤ 15 opsi tanpa kotak cari; > 15 opsi otomatis ada', async () => {
+            mountTable({ props: { columns: cols, data: items }, attachTo: document.body });
+            await openMenu('facet-status');
+            expect(menuItem('facet-search-status')).toBeNull();
+            document.body.innerHTML = '';
+
+            mountTable({ props: { columns: regionCols({ options: regions }), data: items }, attachTo: document.body });
+            await openMenu('facet-region');
+            expect(menuItem('facet-search-region')).not.toBeNull();
+            expect(optionLabels('region')).toHaveLength(16);
+        });
+
+        it('meta.filter.searchable menimpa ambang', async () => {
+            mountTable({ props: { columns: regionCols({ options: regions, searchable: false }), data: items }, attachTo: document.body });
+            await openMenu('facet-region');
+            expect(menuItem('facet-search-region')).toBeNull();
+            document.body.innerHTML = '';
+
+            const forced = cols.map((c) => ('accessorKey' in c && c.accessorKey === 'status' ? { ...c, meta: { filter: { options: statusOptions, searchable: true } } } : c));
+            mountTable({ props: { columns: forced, data: items }, attachTo: document.body });
+            await openMenu('facet-status');
+            expect(menuItem('facet-search-status')).not.toBeNull();
+        });
+
+        it('mengetik menyaring opsi menurut label; tanpa hasil → teks kosong; pilih tetap memfilter & popover tetap terbuka', async () => {
+            const w = mountTable({ props: { columns: regionCols({ options: regions }), data: items }, attachTo: document.body });
+            await openMenu('facet-region');
+            const input = menuItem('facet-search-region') as HTMLInputElement;
+            input.value = 'wilayah c';
+            input.dispatchEvent(new Event('input'));
+            await flushPromises();
+            expect(optionLabels('region')).toEqual(['Wilayah C1']);
+
+            menuItem('facet-option-region')!.click();
+            await flushPromises();
+            const evt = w.emitted('update:state')!.at(-1)![0] as AdminTableState;
+            expect(evt.columnFilters).toEqual([{ id: 'region', value: ['w2'] }]);
+            expect(menuItem('facet-content-region')).not.toBeNull();
+            expect(w.find('[data-testid="facet-region"]').text()).toContain('Wilayah C');
+
+            const again = menuItem('facet-search-region') as HTMLInputElement;
+            again.value = 'zzz';
+            again.dispatchEvent(new Event('input'));
+            await flushPromises();
+            expect(optionLabels('region')).toEqual([]);
+            expect(menuItem('facet-empty-region')?.textContent).toContain('Tidak ada opsi.');
+        });
+    });
+
     it('filter faceted (server): memancarkan columnFilters tanpa menyaring lokal, tanpa jumlah', () => {
         const w = mountTable({ props: { columns: cols, data: items.slice(0, 10), mode: 'server', total: 15 } });
         api(w).getColumn('status').setFilterValue(['terbit']);

@@ -1,18 +1,13 @@
 <script setup lang="ts" generic="T">
 // Internal AdminDataTable: tombol filter faceted per kolom (tidak diekspor publik).
-import { columnLabel } from '#admin/lib/table';
+// Popover + Command: kotak cari muncul bila opsi banyak (`facetSearchable`).
+import { columnLabel, facetSearchable } from '#admin/lib/table';
 import type { AdminFilterOption } from '#admin/table.types';
 import { Badge } from '#admin/ui/badge';
 import { Button } from '#admin/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuCheckboxItem,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '#admin/ui/dropdown-menu';
-import { ListFilter } from '@lucide/vue';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '#admin/ui/command';
+import { Popover, PopoverContent, PopoverTrigger } from '#admin/ui/popover';
+import { Check, ListFilter } from '@lucide/vue';
 import type { Column } from '@tanstack/vue-table';
 import { computed } from 'vue';
 
@@ -22,9 +17,12 @@ const props = defineProps<{
     showCounts: boolean;
     clearText: string;
     selectedText: string;
+    searchText: string;
+    emptyText: string;
 }>();
 
-const title = computed(() => props.column.columnDef.meta?.filter?.title ?? columnLabel(props.column));
+const filterMeta = computed(() => props.column.columnDef.meta?.filter);
+const title = computed(() => filterMeta.value?.title ?? columnLabel(props.column));
 
 const counts = computed(() => {
     const map = new Map<string, number>();
@@ -37,7 +35,7 @@ const counts = computed(() => {
 });
 
 const options = computed<AdminFilterOption[]>(() => {
-    const declared = props.column.columnDef.meta?.filter?.options;
+    const declared = filterMeta.value?.options;
     if (declared?.length) return declared;
     return [...counts.value.keys()]
         .filter((v) => v !== '' && v !== 'null' && v !== 'undefined')
@@ -45,13 +43,15 @@ const options = computed<AdminFilterOption[]>(() => {
         .map((v) => ({ label: v, value: v }));
 });
 
+const searchable = computed(() => facetSearchable(filterMeta.value, options.value.length));
+
 const selected = computed(() => new Set((props.column.getFilterValue() as string[] | undefined) ?? []));
 const selectedLabels = computed(() => options.value.filter((o) => selected.value.has(o.value)).map((o) => o.label));
 
-function toggle(value: string, on: boolean) {
+function toggle(value: string) {
     const next = new Set(selected.value);
-    if (on) next.add(value);
-    else next.delete(value);
+    if (next.has(value)) next.delete(value);
+    else next.add(value);
     // Urutan mengikuti opsi supaya state stabil (mis. untuk query string).
     const ordered = options.value.map((o) => o.value).filter((v) => next.has(v));
     props.column.setFilterValue(ordered.length ? ordered : undefined);
@@ -59,8 +59,8 @@ function toggle(value: string, on: boolean) {
 </script>
 
 <template>
-    <DropdownMenu>
-        <DropdownMenuTrigger as-child>
+    <Popover>
+        <PopoverTrigger as-child>
             <Button variant="outline" size="sm" class="border-dashed" :data-testid="`facet-${column.id}`">
                 <ListFilter aria-hidden="true" />
                 {{ title }}
@@ -74,28 +74,45 @@ function toggle(value: string, on: boolean) {
                     </Badge>
                 </template>
             </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" class="min-w-48">
-            <DropdownMenuCheckboxItem
-                v-for="option in options"
-                :key="option.value"
-                :model-value="selected.has(option.value)"
-                :data-testid="`facet-option-${column.id}`"
-                @select.prevent
-                @update:model-value="(v) => toggle(option.value, v === true)"
-            >
-                <component :is="option.icon" v-if="option.icon" class="text-muted-foreground" aria-hidden="true" />
-                <span class="flex-1">{{ option.label }}</span>
-                <span v-if="showCounts" class="ml-4 font-mono text-xs text-muted-foreground tabular-nums">
-                    {{ counts.get(option.value) ?? 0 }}
-                </span>
-            </DropdownMenuCheckboxItem>
-            <template v-if="selected.size">
-                <DropdownMenuSeparator />
-                <DropdownMenuItem class="justify-center" :data-testid="`facet-clear-${column.id}`" @select="column.setFilterValue(undefined)">
-                    {{ clearText }}
-                </DropdownMenuItem>
-            </template>
-        </DropdownMenuContent>
-    </DropdownMenu>
+        </PopoverTrigger>
+        <PopoverContent align="start" class="w-56 p-0" :data-testid="`facet-content-${column.id}`">
+            <Command multiple :model-value="[...selected]">
+                <CommandInput v-if="searchable" :placeholder="searchText" :aria-label="`${searchText} ${title}`" :data-testid="`facet-search-${column.id}`" />
+                <CommandList>
+                    <CommandEmpty :data-testid="`facet-empty-${column.id}`">{{ emptyText }}</CommandEmpty>
+                    <CommandGroup>
+                        <CommandItem
+                            v-for="option in options"
+                            :key="option.value"
+                            :value="option.value"
+                            :data-testid="`facet-option-${column.id}`"
+                            :data-selected="selected.has(option.value) || undefined"
+                            @select.prevent="toggle(option.value)"
+                        >
+                            <span
+                                class="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input"
+                                :class="selected.has(option.value) ? 'border-primary bg-primary text-primary-foreground' : '[&_svg]:invisible'"
+                                aria-hidden="true"
+                            >
+                                <Check class="size-3.5 text-current" />
+                            </span>
+                            <component :is="option.icon" v-if="option.icon" class="text-muted-foreground" aria-hidden="true" />
+                            <span class="flex-1 truncate">{{ option.label }}</span>
+                            <span v-if="showCounts" class="ml-4 font-mono text-xs text-muted-foreground tabular-nums">
+                                {{ counts.get(option.value) ?? 0 }}
+                            </span>
+                        </CommandItem>
+                    </CommandGroup>
+                    <template v-if="selected.size">
+                        <CommandSeparator />
+                        <CommandGroup>
+                            <CommandItem value="__clear" class="justify-center" :data-testid="`facet-clear-${column.id}`" @select.prevent="column.setFilterValue(undefined)">
+                                {{ clearText }}
+                            </CommandItem>
+                        </CommandGroup>
+                    </template>
+                </CommandList>
+            </Command>
+        </PopoverContent>
+    </Popover>
 </template>

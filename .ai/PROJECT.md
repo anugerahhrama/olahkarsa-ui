@@ -38,9 +38,10 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 ### Milestone 5 — Admin lanjutan
 
 - ✅ Form sheet admin (create/edit pendek di Sheet)
-- ⬜ Facet dengan kotak cari (Popover + Command)
+- ✅ Facet dengan kotak cari (Popover + Command)
+- ⬜ Facet opsi async (cari opsi ke server)
 
-### 🚧 Next up: Facet dengan kotak cari — Milestone 5
+### 🚧 Next up: Facet opsi async — Milestone 5
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
@@ -48,7 +49,7 @@ Lihat detailnya di `## Backlog`.
 
 ## Backlog
 
-- **Facet dengan kotak cari** — Popover + Command bila opsi filter tabel banyak (>15)
+- **Facet opsi async** — muat opsi filter dari server menurut kata kunci (lanjutan facet-cari)
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
 - **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
@@ -65,6 +66,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Facet dengan kotak cari | Facet tabel → Popover+Command, cari otomatis bila opsi >15 (`searchable`); 115 test hijau |
 | 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
 | 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
 | 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |

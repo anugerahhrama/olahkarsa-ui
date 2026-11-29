@@ -1,4 +1,4 @@
-import { columnLabel, downloadCsv, pageCount, pageRangeText, toCsv, valueUpdater } from '#admin/lib/table';
+import { columnLabel, downloadCsv, FACET_SEARCH_THRESHOLD, facetSearchable, pageCount, pageRangeText, toCsv, valueUpdater } from '#admin/lib/table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
@@ -9,6 +9,14 @@ describe('lib/table', () => {
         expect(r.value).toBe(5);
         valueUpdater((old: number) => old + 1, r);
         expect(r.value).toBe(6);
+    });
+
+    it('facetSearchable: otomatis bila opsi > 15, searchable eksplisit menang', () => {
+        expect(FACET_SEARCH_THRESHOLD).toBe(15);
+        expect(facetSearchable(undefined, 15)).toBe(false);
+        expect(facetSearchable({}, 16)).toBe(true);
+        expect(facetSearchable({ searchable: false }, 40)).toBe(false);
+        expect(facetSearchable({ searchable: true }, 2)).toBe(true);
     });
 
     it('pageCount minimal 1', () => {
