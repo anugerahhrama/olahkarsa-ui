@@ -167,6 +167,9 @@ const text = computed<AdminTableLabels>(() => ({
     clearFilter: 'Hapus filter',
     filterSearch: 'Cari opsi…',
     noOptions: 'Tidak ada opsi.',
+    loadingOptions: 'Memuat…',
+    optionsError: 'Gagal memuat opsi.',
+    retry: 'Coba lagi',
     exportCsv: 'CSV',
     resize: 'Ubah lebar kolom',
     ...props.labels,
@@ -597,6 +600,9 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                 :selected-text="text.selected"
                 :search-text="text.filterSearch"
                 :empty-text="text.noOptions"
+                :loading-text="text.loadingOptions"
+                :error-text="text.optionsError"
+                :retry-text="text.retry"
             />
             <Button v-if="hasColumnFilters" variant="ghost" size="sm" data-testid="table-reset-filters" @click="resetColumnFilters">
                 {{ text.resetFilters }}

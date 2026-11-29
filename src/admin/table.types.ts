@@ -18,6 +18,15 @@ export interface AdminColumnFilterMeta {
     options?: AdminFilterOption[];
     /** Kotak cari di atas daftar opsi. Default: otomatis bila opsi > 15 (`FACET_SEARCH_THRESHOLD`). */
     searchable?: boolean;
+    /**
+     * Muat opsi dari server menurut kata kunci (mode async). Dipanggil saat popover dibuka (query `''`)
+     * dan tiap kata kunci berubah (setelah `debounce`). Request lama dibatalkan lewat `signal`.
+     * Di mode async kotak cari selalu tampil, jumlah per opsi tidak ditampilkan, dan `options`
+     * hanya dipakai sebagai label awal untuk nilai yang sudah terpilih (mis. dari URL).
+     */
+    loadOptions?: (query: string, ctx: { signal: AbortSignal }) => Promise<AdminFilterOption[]>;
+    /** Jeda (ms) setelah mengetik sebelum `loadOptions` dipanggil. Default 300 (`FACET_DEBOUNCE_MS`). */
+    debounce?: number;
 }
 
 declare module '@tanstack/vue-table' {
@@ -110,6 +119,12 @@ export interface AdminTableLabels {
     filterSearch: string;
     /** Teks saat pencarian opsi filter tidak menemukan apa pun. */
     noOptions: string;
+    /** Filter faceted async: sedang memuat opsi. */
+    loadingOptions: string;
+    /** Filter faceted async: `loadOptions` gagal. */
+    optionsError: string;
+    /** Filter faceted async: muat ulang setelah gagal. */
+    retry: string;
     exportCsv: string;
     resize: string;
 }

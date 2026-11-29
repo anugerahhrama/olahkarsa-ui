@@ -106,6 +106,7 @@ interface Post {
     title: string;
     category: string;
     region: string;
+    author: string;
     status: 'Terbit' | 'Draf';
     views: number;
     date: string;
@@ -116,11 +117,28 @@ const regions = [
     'Aceh', 'Bali', 'Banten', 'Bengkulu', 'DI Yogyakarta', 'DKI Jakarta', 'Gorontalo', 'Jambi', 'Jawa Barat', 'Jawa Tengah',
     'Jawa Timur', 'Kalimantan Barat', 'Kalimantan Timur', 'Lampung', 'Maluku', 'NTB', 'NTT', 'Papua', 'Riau', 'Sulawesi Selatan',
 ];
+// Facet async: daftar penulis "di server" (60 orang), dicari lewat loadOptions dengan latensi palsu.
+const authorNames = Array.from({ length: 60 }, (_, i) => `${['Ani', 'Budi', 'Citra', 'Dewi', 'Eko', 'Fajar'][i % 6]} ${['Santoso', 'Lestari', 'Wijaya', 'Rahma', 'Putra', 'Sari', 'Hidayat', 'Kurnia', 'Pratama', 'Utami'][Math.floor(i / 6)]}`);
+const authorOptions = authorNames.map((name, i) => ({ label: name, value: `u${i + 1}` }));
+// Ketik "gagal" untuk mencoba status error + Coba lagi.
+const loadAuthors = (query: string, { signal }: { signal: AbortSignal }) =>
+    new Promise<typeof authorOptions>((resolve, reject) => {
+        const timer = setTimeout(() => {
+            if (query.toLowerCase().includes('gagal')) return reject(new Error('500'));
+            const q = query.trim().toLowerCase();
+            resolve(authorOptions.filter((o) => o.label.toLowerCase().includes(q)).slice(0, 10));
+        }, 400);
+        signal.addEventListener('abort', () => {
+            clearTimeout(timer);
+            reject(new DOMException('aborted', 'AbortError'));
+        });
+    });
 const posts: Post[] = Array.from({ length: 32 }, (_, i) => ({
     id: i + 1,
     title: ['Pelatihan UMKM', 'Kolaborasi CSR', 'Laporan dampak', 'Lokakarya desa', 'Forum mitra'][i % 5] + ` #${i + 1}`,
     category: categories[i % 4]!,
     region: regions[(i * 7) % regions.length]!,
+    author: authorOptions[(i * 11) % authorOptions.length]!.value,
     status: i % 3 === 0 ? 'Draf' : 'Terbit',
     views: (i * 137) % 2400,
     date: `2026-${String(11 - (i % 11)).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
@@ -129,6 +147,12 @@ const postColumns: AdminColumnDef<Post>[] = [
     { accessorKey: 'title', header: 'Judul', size: 220 },
     { accessorKey: 'category', header: 'Kategori', meta: { filter: {} } },
     { accessorKey: 'region', header: 'Wilayah', meta: { filter: { options: regions.map((r) => ({ label: r, value: r })) } } },
+    {
+        accessorKey: 'author',
+        header: 'Penulis',
+        cell: ({ getValue }) => authorOptions.find((o) => o.value === getValue())?.label ?? '',
+        meta: { filter: { loadOptions: loadAuthors }, csv: (r) => authorOptions.find((o) => o.value === r.author)?.label },
+    },
     {
         accessorKey: 'status',
         header: 'Status',

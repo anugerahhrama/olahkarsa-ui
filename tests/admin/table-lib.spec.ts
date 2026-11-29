@@ -1,4 +1,4 @@
-import { columnLabel, downloadCsv, FACET_SEARCH_THRESHOLD, facetSearchable, pageCount, pageRangeText, toCsv, valueUpdater } from '#admin/lib/table';
+import { columnLabel, downloadCsv, FACET_DEBOUNCE_MS, FACET_SEARCH_THRESHOLD, facetSearchable, mergeFacetOptions, pageCount, pageRangeText, toCsv, valueUpdater } from '#admin/lib/table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
@@ -17,6 +17,22 @@ describe('lib/table', () => {
         expect(facetSearchable({}, 16)).toBe(true);
         expect(facetSearchable({ searchable: false }, 40)).toBe(false);
         expect(facetSearchable({ searchable: true }, 2)).toBe(true);
+    });
+
+    it('mergeFacetOptions: terpilih dulu (label dari cache, fallback nilai), lalu hasil tanpa duplikat', () => {
+        expect(FACET_DEBOUNCE_MS).toBe(300);
+        const known = new Map([['a', { label: 'Ani', value: 'a' }]]);
+        const results = [
+            { label: 'Budi', value: 'b' },
+            { label: 'Ani', value: 'a' },
+            { label: 'Budi lagi', value: 'b' },
+        ];
+        expect(mergeFacetOptions(['a', 'x'], known, results)).toEqual([
+            { label: 'Ani', value: 'a' },
+            { label: 'x', value: 'x' },
+            { label: 'Budi', value: 'b' },
+        ]);
+        expect(mergeFacetOptions([], known, [])).toEqual([]);
     });
 
     it('pageCount minimal 1', () => {

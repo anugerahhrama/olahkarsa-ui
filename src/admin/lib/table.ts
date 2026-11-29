@@ -1,3 +1,4 @@
+import type { AdminFilterOption } from '#admin/table.types';
 import type { Updater } from '@tanstack/vue-table';
 import type { Ref } from 'vue';
 
@@ -12,6 +13,25 @@ export const FACET_SEARCH_THRESHOLD = 15;
 /** Kotak cari filter faceted: `searchable` eksplisit menang, selain itu otomatis bila opsi > ambang. */
 export function facetSearchable(meta: { searchable?: boolean } | undefined, optionCount: number): boolean {
     return meta?.searchable ?? optionCount > FACET_SEARCH_THRESHOLD;
+}
+
+/** Jeda default (ms) sebelum `meta.filter.loadOptions` dipanggil setelah mengetik. */
+export const FACET_DEBOUNCE_MS = 300;
+
+/**
+ * Daftar opsi facet async: nilai terpilih lebih dulu (label dari `known`, kalau tidak ada pakai nilainya),
+ * lalu hasil cari yang belum terpilih — supaya pilihan tetap terlihat walau tidak ada di hasil saat ini.
+ */
+export function mergeFacetOptions(selected: string[], known: Map<string, AdminFilterOption>, results: AdminFilterOption[]): AdminFilterOption[] {
+    const picked = new Set(selected);
+    const head = selected.map((value) => known.get(value) ?? { label: value, value });
+    const seen = new Set<string>();
+    const tail = results.filter((o) => {
+        if (picked.has(o.value) || seen.has(o.value)) return false;
+        seen.add(o.value);
+        return true;
+    });
+    return [...head, ...tail];
 }
 
 /** Jumlah halaman; minimal 1 supaya "halaman 1 dari 1" tetap valid saat kosong. */

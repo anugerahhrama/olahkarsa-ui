@@ -445,6 +445,121 @@ describe('AdminDataTable kolom, filter, pin, CSV', () => {
         });
     });
 
+    describe('facet async (loadOptions)', () => {
+        const authors = [
+            { label: 'Ani', value: 'a1' },
+            { label: 'Budi', value: 'b2' },
+            { label: 'Citra', value: 'c3' },
+        ];
+        type Loader = (q: string, ctx: { signal: AbortSignal }) => Promise<typeof authors>;
+        const authorCols = (filter: Record<string, unknown>): AdminColumnDef<Item>[] => [
+            { accessorKey: 'title', header: 'Judul' },
+            { id: 'author', accessorFn: (r) => authors[r.id % 3]!.value, header: 'Penulis', meta: { filter } },
+        ];
+        const optionLabels = () => [...document.querySelectorAll('[data-testid="facet-option-author"]')].map((o) => o.textContent?.replace(/\s+/g, ' ').trim());
+        const settle = async (ms = 5) => {
+            await new Promise((r) => setTimeout(r, ms));
+            await flushPromises();
+        };
+        const type = async (text: string) => {
+            const input = menuItem('facet-search-author') as HTMLInputElement;
+            input.value = text;
+            input.dispatchEvent(new Event('input'));
+            await flushPromises();
+        };
+
+        it('buka → loadOptions("") ; kotak cari selalu ada, tanpa jumlah; hasil server tidak disaring lokal', async () => {
+            const loadOptions = vi.fn<Loader>(async (q) => (q ? [{ label: 'Zaenal', value: 'z9' }] : authors));
+            mountTable({ props: { columns: authorCols({ loadOptions, debounce: 0 }), data: items }, attachTo: document.body });
+            await openMenu('facet-author');
+            await settle();
+            expect(loadOptions).toHaveBeenCalledWith('', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+            expect(menuItem('facet-search-author')).not.toBeNull();
+            expect(optionLabels()).toEqual(['Ani', 'Budi', 'Citra']);
+
+            await type('ani');
+            await settle();
+            expect(loadOptions).toHaveBeenLastCalledWith('ani', expect.anything());
+            // "Zaenal" tidak memuat "ani" tapi tetap tampil: penyaringan milik server.
+            expect(optionLabels()).toEqual(['Zaenal']);
+        });
+
+        it('debounce: ketikan beruntun memanggil server sekali; request lama dibatalkan & hasil basi diabaikan', async () => {
+            const pending: { q: string; signal: AbortSignal; resolve: (v: typeof authors) => void }[] = [];
+            const loadOptions = vi.fn<Loader>((q, { signal }) => new Promise((resolve) => pending.push({ q, signal, resolve })));
+            mountTable({ props: { columns: authorCols({ loadOptions, debounce: 50 }), data: items }, attachTo: document.body });
+            await openMenu('facet-author');
+            expect(loadOptions).toHaveBeenCalledTimes(1);
+            expect(menuItem('facet-loading-author')?.textContent).toContain('Memuat…');
+
+            await type('b');
+            await type('bu');
+            await settle(80);
+            expect(loadOptions).toHaveBeenCalledTimes(2);
+            expect(pending[1]!.q).toBe('bu');
+            expect(pending[0]!.signal.aborted).toBe(true);
+
+            pending[1]!.resolve([authors[1]!]);
+            await flushPromises();
+            pending[0]!.resolve(authors); // basi, loader mengabaikan signal
+            await flushPromises();
+            expect(optionLabels()).toEqual(['Budi']);
+            expect(menuItem('facet-loading-author')).toBeNull();
+        });
+
+        it('gagal → teks error + Coba lagi memuat ulang; kosong → teks kosong', async () => {
+            let fail = true;
+            const loadOptions = vi.fn<Loader>(async () => {
+                if (fail) throw new Error('500');
+                return [];
+            });
+            mountTable({ props: { columns: authorCols({ loadOptions, debounce: 0 }), data: items }, attachTo: document.body });
+            await openMenu('facet-author');
+            await settle();
+            expect(menuItem('facet-error-author')?.textContent).toContain('Gagal memuat opsi.');
+
+            fail = false;
+            menuItem('facet-retry-author')!.click();
+            await settle();
+            expect(loadOptions).toHaveBeenCalledTimes(2);
+            expect(menuItem('facet-error-author')).toBeNull();
+            expect(menuItem('facet-empty-author')?.textContent).toContain('Tidak ada opsi.');
+        });
+
+        it('opsi terpilih tetap tampil di atas walau tidak ada di hasil; label dari cache/seed; columnFilters terpancar', async () => {
+            const loadOptions = vi.fn<Loader>(async (q) => (q === 'c' ? [authors[2]!] : authors));
+            const w = mountTable({
+                props: {
+                    columns: authorCols({ loadOptions, debounce: 0, options: [{ label: 'Dewi (seed)', value: 'd4' }] }),
+                    data: items,
+                    mode: 'server',
+                    total: 15,
+                    state: { columnFilters: [{ id: 'author', value: ['d4'] }] },
+                },
+                attachTo: document.body,
+            });
+            expect(w.find('[data-testid="facet-author"]').text()).toContain('Dewi (seed)');
+            await openMenu('facet-author');
+            await settle();
+            expect(optionLabels()).toEqual(['Dewi (seed)', 'Ani', 'Budi', 'Citra']);
+
+            (document.querySelectorAll<HTMLElement>('[data-testid="facet-option-author"]')[2]!).click(); // Budi
+            await flushPromises();
+            let evt = w.emitted('update:state')!.at(-1)![0] as AdminTableState;
+            expect(evt.columnFilters).toEqual([{ id: 'author', value: ['d4', 'b2'] }]);
+
+            await type('c');
+            await settle();
+            expect(optionLabels()).toEqual(['Dewi (seed)', 'Budi', 'Citra']);
+            expect(w.find('[data-testid="facet-author"]').text()).toContain('Budi');
+
+            (document.querySelectorAll<HTMLElement>('[data-testid="facet-option-author"]')[2]!).click(); // Citra
+            await flushPromises();
+            evt = w.emitted('update:state')!.at(-1)![0] as AdminTableState;
+            expect(evt.columnFilters).toEqual([{ id: 'author', value: ['d4', 'b2', 'c3'] }]);
+        });
+    });
+
     it('filter faceted (server): memancarkan columnFilters tanpa menyaring lokal, tanpa jumlah', () => {
         const w = mountTable({ props: { columns: cols, data: items.slice(0, 10), mode: 'server', total: 15 } });
         api(w).getColumn('status').setFilterValue(['terbit']);

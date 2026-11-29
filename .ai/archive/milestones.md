@@ -4,6 +4,12 @@
 
 - ✅ Perbarui `tokens.css` ke palet D-11, weight D-12, skala & spacing D-13 — plan: `.ai/plans/token-v02.md`
 
+## Milestone 5 — Admin lanjutan (selesai 2026-11-29)
+
+- ✅ Form sheet admin (create/edit pendek di Sheet) — plan: `.ai/plans/admin-form-sheet.md`
+- ✅ Facet dengan kotak cari (Popover + Command) — plan: `.ai/plans/admin-facet-cari.md`
+- ✅ Facet opsi async (cari opsi ke server) — plan: `.ai/plans/admin-facet-async.md`
+
 ## Milestone 4 — Paket admin `@olahkarsa/ui/admin`, Vue (selesai 2026-11-29)
 
 - ✅ Fondasi Vue + AdminShell ala Zenith (sidebar, topbar, search ⌘K) + PageHeader + StatCard
