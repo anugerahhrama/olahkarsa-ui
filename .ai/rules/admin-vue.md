@@ -24,3 +24,4 @@ paths:
 - Test dropdown reka-ui: menu dibuka dengan `click()` pada trigger (bukan pointerdown), mount `attachTo: document.body`, cari item lewat `document.querySelector` (konten di-portal), lalu `await flushPromises()`.
 - Prop berisi fungsi jangan dinamai `onX` (mis. `onConfirm`): Vue memperlakukannya sebagai listener `@x` dan bentrok dengan emit `x`. Pakai nama lain (`action`).
 - Dialog konfirmasi: pakai `useConfirm()` / `AdminConfirmDialog` (Host sudah dipasang AdminShell), jangan bikin dialog baru. Dialog reka tanpa Description → oper `aria-describedby: undefined` ke Content supaya tidak muncul warning a11y.
+- Form create/edit yang **pendek** (± ≤ 6 field, satu kolom, tanpa seksi) dibuka di **Sheet** shadcn (`#admin/ui/sheet`, dari kanan), bukan dialog. Form panjang (banyak field/seksi, editor konten, upload banyak) → halaman sendiri dengan `AdminFormSection` (keputusan user 2026-11-29; batas 6 field = asumsi).

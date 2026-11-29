@@ -37,9 +37,10 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 ### Milestone 5 — Admin lanjutan
 
+- ⬜ Form sheet admin (create/edit pendek di Sheet)
 - ⬜ Facet dengan kotak cari (Popover + Command)
 
-### 🚧 Next up: Facet dengan kotak cari — Milestone 5
+### 🚧 Next up: Form sheet admin — Milestone 5
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
@@ -47,6 +48,7 @@ Lihat detailnya di `## Backlog`.
 
 ## Backlog
 
+- **Form sheet admin** — komposit Sheet untuk form create/edit pendek (judul, slot field, footer Simpan/Batal, loading)
 - **Facet dengan kotak cari** — Popover + Command bila opsi filter tabel banyak (>15)
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
