@@ -4,6 +4,7 @@ import {
     AdminConfirmDialog,
     AdminEmptyState,
     AdminFormSection,
+    AdminFormSheet,
     AdminGoalProgress,
     AdminPageHeader,
     AdminSearchTrigger,
@@ -143,6 +144,10 @@ const view = ref<Partial<AdminTableView>>({ columnPinning: { left: ['title'] } }
 const density = ref<AdminTableDensity>('normal');
 const lastAction = ref('');
 const onAction = (msg: string) => (lastAction.value = msg);
+
+const categorySheet = ref(false);
+const categoryName = ref('');
+const saveCategory = () => new Promise<void>((resolve) => setTimeout(resolve, 800)).then(() => onAction(`kategori ${categoryName.value} disimpan`));
 
 // Konfirmasi imperatif: dialog menunggu "API" (800 ms) sebelum tertutup.
 const confirm = useConfirm();
@@ -339,6 +344,28 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                     <Button variant="ghost"><Plus /> Tambah agenda</Button>
                 </template>
             </AdminEmptyState>
+            <Card class="xl:col-span-2">
+                <CardHeader>
+                    <CardTitle>Kategori berita</CardTitle>
+                    <CardDescription>AdminFormSheet — form pendek di Sheet, Enter submit, simulasi simpan 800 ms</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <AdminFormSheet
+                        v-model:open="categorySheet"
+                        title="Tambah kategori"
+                        description="Kategori dipakai untuk mengelompokkan berita."
+                        :action="saveCategory"
+                        @cancel="onAction('form kategori dibatalkan')"
+                    >
+                        <template #trigger>
+                            <Button><Plus /> Tambah kategori</Button>
+                        </template>
+                        <label class="grid gap-2 text-sm font-medium">Nama <Input v-model="categoryName" required placeholder="mis. Riset" /></label>
+                        <label class="grid gap-2 text-sm font-medium">Slug <Input placeholder="riset" /></label>
+                        <label class="grid gap-2 text-sm font-medium">Deskripsi <Input placeholder="Opsional" /></label>
+                    </AdminFormSheet>
+                </CardContent>
+            </Card>
         </div>
         <AdminPageHeader title="Pengaturan" description="Contoh AdminFormSection (split & stacked)." />
         <AdminFormSection title="Profil" description="Nama dan email yang tampil di dashboard.">

@@ -37,10 +37,10 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 ### Milestone 5 — Admin lanjutan
 
-- ⬜ Form sheet admin (create/edit pendek di Sheet)
+- ✅ Form sheet admin (create/edit pendek di Sheet)
 - ⬜ Facet dengan kotak cari (Popover + Command)
 
-### 🚧 Next up: Form sheet admin — Milestone 5
+### 🚧 Next up: Facet dengan kotak cari — Milestone 5
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
@@ -48,7 +48,6 @@ Lihat detailnya di `## Backlog`.
 
 ## Backlog
 
-- **Form sheet admin** — komposit Sheet untuk form create/edit pendek (judul, slot field, footer Simpan/Batal, loading)
 - **Facet dengan kotak cari** — Popover + Command bila opsi filter tabel banyak (>15)
 - **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
 - **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
@@ -66,6 +65,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
 | 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
 | 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |
 | 2026-11-29 | Subpath admin | `/admin/charts` & `/admin/table` terpisah, inti bebas Unovis/TanStack, v0.3.0; 69 test hijau |

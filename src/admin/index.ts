@@ -4,6 +4,7 @@ export { default as AdminConfirmDialog } from './components/AdminConfirmDialog.v
 export { default as AdminConfirmHost } from './components/AdminConfirmHost.vue';
 export { default as AdminEmptyState } from './components/AdminEmptyState.vue';
 export { default as AdminFormSection } from './components/AdminFormSection.vue';
+export { default as AdminFormSheet } from './components/AdminFormSheet.vue';
 export { default as AdminGoalProgress } from './components/AdminGoalProgress.vue';
 export { default as AdminLink } from './components/AdminLink.vue';
 export { default as AdminNav } from './components/AdminNav.vue';
