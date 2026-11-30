@@ -15,3 +15,4 @@ paths:
 - Teks gabungan dengan spasi (mis. "© 2026 Nama") dirakit di computed: compiler Vue memadatkan whitespace antara interpolasi dan `<template>`.
 - Test scroll di happy-dom: `Object.defineProperty(window, 'scrollY', { value, configurable: true })` lalu dispatch `scroll`; reset di `afterEach`. Playground landing: `/landing.html`.
 - `tests/landing/entrypoints.spec.ts` menjaga `/landing` bebas `@unovis/*`/`@tanstack/*` dan export `./landing(.css)` menunjuk file yang ada.
+- `SiteNav` desktop mulai `lg` (1024 px): di `md` (768–880 px) menu + aksi + CTA meluber. Item baru di menu → cek lebar 1024 px tidak scroll horizontal. Item aktif = garis bawah statis via `after:` (disembunyikan saat baris di-hover), bukan JS.

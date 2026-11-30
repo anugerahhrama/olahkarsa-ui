@@ -5,27 +5,22 @@ export type SiteLinkComponent = string | Component;
 
 export type SiteLinkTarget = '_self' | '_blank';
 
-export interface SiteNavItem {
+/** Tautan berlabel; dasar item nav, CTA, dan tautan footer. */
+export interface SiteLinkItem {
+    label: string;
+    href: string;
+    target?: SiteLinkTarget;
+}
+
+export interface SiteNavItem extends SiteLinkItem {
     /** Unik; juga nama slot `item-<key>` untuk mengganti item (mis. mega menu). */
     key: string;
-    label: string;
-    href: string;
     /** Ditentukan app dari URL saat ini; diberi `aria-current="page"`. */
     active?: boolean;
-    target?: SiteLinkTarget;
 }
 
-export interface SiteNavCta {
-    label: string;
-    href: string;
-    target?: SiteLinkTarget;
-}
-
-export interface SiteFooterLink {
-    label: string;
-    href: string;
-    target?: SiteLinkTarget;
-}
+export type SiteNavCta = SiteLinkItem;
+export type SiteFooterLink = SiteLinkItem;
 
 /** Satu kolom footer: alamat kantor (`text`) dan/atau daftar tautan. */
 export interface SiteFooterSection {

@@ -4,7 +4,6 @@ import type { SiteNavCta, SiteNavItem } from '#landing/types';
 import { Button } from '#admin/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '#admin/ui/sheet';
 import { Menu } from '@lucide/vue';
-import type { ComponentPublicInstance } from 'vue';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
 
 const props = withDefaults(
@@ -70,18 +69,12 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll));
 
 // Garis bawah yang bergeser mengikuti item desktop yang di-hover.
 const rowEl = ref<HTMLElement | null>(null);
-const itemEls: (HTMLElement | null)[] = [];
 const indicator = reactive({ left: 0, width: 0, opacity: 0 });
 
-function setItemEl(el: Element | ComponentPublicInstance | null, index: number) {
-    itemEls[index] = el as HTMLElement | null;
-}
-
-function showIndicator(index: number) {
-    const el = itemEls[index];
+function showIndicator(event: MouseEvent) {
     const row = rowEl.value;
-    if (!el || !row) return;
-    const rect = el.getBoundingClientRect();
+    if (!row) return;
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     indicator.left = rect.left - row.getBoundingClientRect().left;
     indicator.width = rect.width;
     indicator.opacity = 1;
@@ -113,20 +106,26 @@ function hideIndicator() {
                 </SiteLink>
 
                 <!-- Desktop -->
-                <div ref="rowEl" class="relative hidden items-center md:flex" @mouseleave="hideIndicator">
+                <div ref="rowEl" class="group/nav-row relative hidden items-center lg:flex" @mouseleave="hideIndicator">
                     <span
                         aria-hidden="true"
                         class="pointer-events-none absolute -bottom-1 h-0.5 rounded-full bg-primary transition-all duration-300 ease-out"
                         :style="{ left: `${indicator.left}px`, width: `${indicator.width}px`, opacity: indicator.opacity }"
                     />
                     <ul class="flex items-center gap-1">
-                        <li v-for="(item, index) in items" :key="item.key" :ref="(el) => setItemEl(el, index)" @mouseenter="showIndicator(index)">
+                        <!-- Item aktif bergaris bawah tetap; disembunyikan selama indikator hover tampil. -->
+                        <li
+                            v-for="item in items"
+                            :key="item.key"
+                            :class="item.active && 'relative after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-primary after:transition-opacity after:duration-300 group-hover/nav-row:after:opacity-0'"
+                            @mouseenter="showIndicator"
+                        >
                             <slot :name="`item-${item.key}`" :item="item" :mobile="false" :close="close">
                                 <SiteLink
                                     :href="item.href"
                                     :target="item.target"
                                     :aria-current="item.active ? 'page' : undefined"
-                                    class="block px-3 py-2 text-[15px] transition-colors duration-200"
+                                    class="block px-3 py-2 text-[15px] whitespace-nowrap transition-colors duration-200"
                                     :class="item.active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'"
                                 >
                                     {{ item.label }}
@@ -136,7 +135,7 @@ function hideIndicator() {
                     </ul>
                 </div>
 
-                <div class="hidden items-center gap-3 md:flex">
+                <div class="hidden items-center gap-3 lg:flex">
                     <slot name="actions" />
                     <Button v-if="cta" as-child size="sm">
                         <SiteLink :href="cta.href" :target="cta.target" data-testid="site-nav-cta">{{ cta.label }}</SiteLink>
@@ -144,7 +143,7 @@ function hideIndicator() {
                 </div>
 
                 <!-- Mobile -->
-                <div class="md:hidden">
+                <div class="lg:hidden">
                     <Sheet v-model:open="menuOpen">
                         <SheetTrigger as-child>
                             <Button variant="ghost" size="icon" :aria-label="menuLabel" data-testid="site-nav-menu-trigger">
@@ -152,7 +151,7 @@ function hideIndicator() {
                             </Button>
                         </SheetTrigger>
                         <!-- Konten di-portal ke <body>: wajib ber-scope theme-landing sendiri (D-15). -->
-                        <SheetContent side="right" class="theme-landing" data-testid="site-nav-sheet" v-bind="{ 'aria-describedby': undefined }">
+                        <SheetContent side="right" class="theme-landing" data-testid="site-nav-sheet" :aria-describedby="undefined">
                             <div class="flex h-full flex-col gap-6 overflow-y-auto p-6">
                                 <SheetHeader class="border-b p-0 pb-4 text-left">
                                     <SheetTitle class="flex items-center gap-3">
@@ -170,7 +169,7 @@ function hideIndicator() {
                                                 :target="item.target"
                                                 :aria-current="item.active ? 'page' : undefined"
                                                 class="block rounded-md px-4 py-3 text-base transition-colors hover:bg-accent hover:text-accent-foreground"
-                                                :class="item.active ? 'font-medium text-foreground' : 'text-muted-foreground'"
+                                                :class="item.active ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground'"
                                                 @click="close"
                                             >
                                                 {{ item.label }}

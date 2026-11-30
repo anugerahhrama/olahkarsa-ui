@@ -71,3 +71,12 @@ Layout mengikuti AppFooter: atas (brand + headline/tagline │ aside), divider, 
   - Baris copyright dirakit di computed: whitespace template Vue memadatkan spasi antara `{{ year }}` dan `<template>`.
 - **Test:** 18 test landing; total 140 hijau.
 - **Ditunda:** pindah primitif ke `src/ui` (Backlog); tag v0.4.0 (user); pilot di ok-group-app (Milestone 3).
+
+## Outcome — lanjutan 2026-11-30 (polish, tanpa plan baru)
+
+Sesi `/simplify` + `/design-critique` atas fitur ini; tidak ada plan tersendiri.
+
+- **Simplify:** `SiteNav` indikator hover membaca `event.currentTarget` (buang `itemEls`/`setItemEl`); `SiteLink` tanpa computed; `types.ts` satu `SiteLinkItem` (`SiteNavCta`/`SiteFooterLink` jadi alias); penelusur impor test dipindah ke `tests/helpers/import-graph.ts` (dipakai spec admin & landing).
+- **Kritik desain → perbaikan:** menu desktop `md` → `lg` + `whitespace-nowrap` (luber di 768–880 px); item aktif bergaris bawah statis (`after:`, hilang saat baris di-hover); item aktif di Sheet `bg-accent`; tombol tutup `SheetContent` 16 → 40 px (ikut admin).
+- **File:** `src/landing/components/{SiteNav,SiteLink}.vue`, `src/landing/types.ts`, `src/admin/ui/sheet/SheetContent.vue`, `tests/{admin,landing}/entrypoints.spec.ts`, `tests/helpers/import-graph.ts`.
+- **Dilewati (Backlog):** ring fokus landing masih `#009DFB` (<3:1); ikon tab baru di link eksternal; CTA di bar mobile; warna mentah `bg-white`/`border-ink-30` → token semantik; `@source ./admin/ui` dipersempit; Sheet lazy.
