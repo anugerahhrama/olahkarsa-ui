@@ -1,0 +1,4 @@
+/* Komponen landing (D-18): biarkan Tailwind memindai kelas komponen paket
+   beserta primitif shadcn-vue yang dipakai ulang dari src/admin/ui. */
+@source "./landing";
+@source "./admin/ui";
