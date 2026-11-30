@@ -15,9 +15,15 @@ const props = withDefaults(
         linkComponent?: AdminLinkComponent;
         /** Kosongkan agar status dibaca dari cookie `sidebar_state`. */
         defaultOpen?: boolean;
+        /** Nama landmark `<nav>` sidebar untuk pembaca layar. */
+        navLabel?: string;
+        /** Teks skip link (tampil saat difokus dengan Tab). */
+        skipLinkLabel?: string;
     }>(),
     {
         breadcrumbs: () => [],
+        navLabel: 'Navigasi admin',
+        skipLinkLabel: 'Lewati ke konten',
         linkComponent: 'a',
         defaultOpen: undefined,
     },
@@ -28,7 +34,15 @@ provideAdminLink(props.linkComponent);
 
 <template>
     <SidebarProvider v-bind="defaultOpen === undefined ? {} : { defaultOpen }">
-        <AdminSidebar :nav="nav" :user="user">
+        <!-- WCAG 2.4.1: elemen fokus pertama, lompat melewati sidebar & topbar. -->
+        <a
+            href="#admin-content"
+            class="sr-only z-50 rounded-md bg-background px-4 py-2 text-sm font-medium shadow-lg ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-4 focus:py-2"
+            data-testid="admin-skip-link"
+        >
+            {{ skipLinkLabel }}
+        </a>
+        <AdminSidebar :nav="nav" :user="user" :nav-label="navLabel">
             <template v-if="$slots.brand" #brand><slot name="brand" /></template>
             <template v-if="$slots['sidebar-footer']" #footer><slot name="sidebar-footer" /></template>
             <template v-if="$slots['user-menu']" #user-menu><slot name="user-menu" /></template>
@@ -38,9 +52,10 @@ provideAdminLink(props.linkComponent);
                 <template v-if="$slots.search" #search><slot name="search" /></template>
                 <template v-if="$slots['topbar-actions']" #actions><slot name="topbar-actions" /></template>
             </AdminTopbar>
-            <main class="flex flex-1 flex-col gap-6 p-4 md:p-8">
+            <!-- SidebarInset sudah <main>; ini hanya target skip link (tabindex -1 agar bisa menerima fokus). -->
+            <div id="admin-content" tabindex="-1" class="flex flex-1 flex-col gap-6 p-4 outline-none md:p-8">
                 <slot />
-            </main>
+            </div>
         </SidebarInset>
         <AdminConfirmHost />
     </SidebarProvider>

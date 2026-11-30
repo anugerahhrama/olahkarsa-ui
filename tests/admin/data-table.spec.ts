@@ -200,6 +200,17 @@ describe('AdminDataTable seleksi baris', () => {
 });
 
 describe('AdminDataTable aksi, expand, klik baris', () => {
+    it('a11y: rowLabel membedakan label kontrol per baris dan memberi nama baris yang bisa diklik', () => {
+        const w = mountTable({
+            props: { columns, data: posts.slice(0, 2), selectable: true, rowLabel: (p: Post) => p.title, onRowClick: () => {} },
+            slots: { 'row-actions': '<span>Edit</span>' },
+        });
+        const title = posts[0]!.title;
+        expect(w.find('[data-testid="select-row"]').attributes('aria-label')).toBe(`Pilih baris: ${title}`);
+        expect(w.find('[data-testid="row-actions"]').attributes('aria-label')).toBe(`Aksi: ${title}`);
+        expect(w.find('[data-testid="table-row"]').attributes('aria-label')).toBe(title);
+    });
+
     it('slot #row-actions menambah kolom tombol ⋯ di setiap baris', () => {
         const w = mountTable({ props: { columns, data: posts.slice(0, 3) }, slots: { 'row-actions': '<span>Edit</span>' } });
         expect(w.findAll('[data-testid="row-actions"]')).toHaveLength(3);
@@ -609,8 +620,28 @@ describe('AdminDataTable kolom, filter, pin, CSV', () => {
         const handle = w.find('[data-testid="resize-title"]');
         expect(handle.attributes('role')).toBe('separator');
         await handle.trigger('dblclick');
-        expect(w.find('th').attributes('style')).toContain('width: 150px');
+        // Kolom tanpa `size` kembali auto: tanpa lebar pasti, berbagi sisa lebar tabel.
+        expect(w.find('th').attributes('style') ?? '').not.toContain('width');
         expect(w.emitted('update:view')!.at(-1)![0]).toMatchObject({ columnSizing: {} });
+    });
+
+    it('resizable: kolom tanpa size berbagi lebar; tabel 100% dengan lebar minimum', () => {
+        const sized: AdminColumnDef<Item>[] = [{ ...cols[0]!, size: 240 } as AdminColumnDef<Item>, ...cols.slice(1)];
+        const w = mountTable({ props: { columns: sized, data: items.slice(0, 2), resizable: true } });
+        const ths = w.findAll('th');
+        expect(ths[0]!.attributes('style')).toContain('width: 240px');
+        expect(ths[1]!.attributes('style') ?? '').not.toContain('width');
+        const style = w.find('table').attributes('style')!;
+        expect(style).toContain('width: 100%');
+        expect(style).toContain(`min-width: ${240 + (cols.length - 1) * 100}px`);
+    });
+
+    it("meta.align 'end': header dan sel rata kanan dengan tabular-nums", () => {
+        const aligned = cols.map((c) => ('accessorKey' in c && c.accessorKey === 'views' ? { ...c, meta: { ...c.meta, align: 'end' as const } } : c));
+        const w = mountTable({ props: { columns: aligned, data: items.slice(0, 1) } });
+        const index = w.findAll('th').findIndex((th) => th.text().includes('Dilihat'));
+        expect(w.findAll('th')[index]!.classes()).toContain('text-right');
+        expect(w.findAll('td')[index]!.classes()).toEqual(expect.arrayContaining(['text-right', 'tabular-nums']));
     });
 
     it('tanpa resizable tidak ada pegangan', () => {

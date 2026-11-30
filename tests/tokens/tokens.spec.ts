@@ -147,6 +147,6 @@ describe('tokens.css v0.2', () => {
         );
         expect(inverse).toContain('--ring: var(--color-brand-sky)');
         const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
-        expect(root).toContain('--primary: #009dfb');
+        expect(root).toContain('--primary: var(--color-brand-action)');
     });
 });

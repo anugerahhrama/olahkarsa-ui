@@ -4,10 +4,14 @@ import AdminUserMenu from '#admin/components/AdminUserMenu.vue';
 import type { AdminNavGroup, AdminUser } from '#admin/types';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '#admin/ui/sidebar';
 
-defineProps<{
-    nav: AdminNavGroup[];
-    user?: AdminUser;
-}>();
+withDefaults(
+    defineProps<{
+        nav: AdminNavGroup[];
+        user?: AdminUser;
+        navLabel?: string;
+    }>(),
+    { navLabel: 'Navigasi admin' },
+);
 </script>
 
 <template>
@@ -16,7 +20,9 @@ defineProps<{
             <slot name="brand" />
         </SidebarHeader>
         <SidebarContent>
-            <AdminNav :groups="nav" />
+            <nav :aria-label="navLabel" class="flex flex-col gap-2">
+                <AdminNav :groups="nav" />
+            </nav>
         </SidebarContent>
         <SidebarFooter v-if="user || $slots.footer" class="border-t">
             <slot name="footer" />

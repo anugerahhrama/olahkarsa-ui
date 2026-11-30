@@ -11,7 +11,7 @@ Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, E
 - **Gate kualitas** (wajib hijau sebelum "selesai", dijalankan penuh sekali di akhir): `npm run typecheck && npm test -- --reporter=dot && npm pack --dry-run`
 - **Test cepat** (selama kerja): `npx vitest run tests/<area> --reporter=dot` (+ `npx vue-tsc --noEmit`)
 - **"Next up"** di bawah selalu menunjuk persis satu fitur → briefing sesi baru bisa sesingkat "lanjut".
-- **Konteks desain:** keputusan di `docs/DECISIONS.md` (D-01…D-17), bahasa visual di `docs/DESIGN-LANGUAGE.md`, mockup di `docs/mockup/index.html`.
+- **Konteks desain:** keputusan di `docs/DECISIONS.md` (D-01…D-20), bahasa visual di `docs/DESIGN-LANGUAGE.md`, mockup di `docs/mockup/index.html`.
 - **Batas ukuran** (file ini dibaca penuh tiap sesi): total ≤ 12 KB · entri fitur di Milestone 1 baris ≤ 100 karakter, tanpa catatan · baris Log sesi ≤ 150 karakter · tiap Known issue 1 baris ≤ 200 karakter · tiap bullet Backlog ≤ 120 karakter. Detail (apa yang dibangun, file, keputusan kecil) → `## Outcome` di `.ai/plans/<slug>.md`, bukan di sini.
 
 ## Milestone & fitur
@@ -43,13 +43,15 @@ Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 ## Backlog
 
 - **ok-group-app** — hapus salinan glass/inverse di `app.css` setelah pakai tag v0.3.1 (sesi di repo app)
-- **Tag v0.3.0 + v0.3.1 + v0.4.0** — user buat tag (v0.3.0 admin breaking; v0.3.1 varian landing; v0.4.0 /landing) & push
+- **Tag v0.3.0 … v0.5.0** — user buat tag & push (v0.5.0: primary #0047C2 + a11y admin, lihat README §Migrasi)
 - **Primitif bersama** — pindahkan `src/admin/ui` → `src/ui` (`#ui/*`) dipakai admin & landing (keputusan 2026-11-30)
+- **A11y landing** — ring fokus landing `#009DFB` <3:1; ikon/teks "tab baru" di link `_blank`; uji VoiceOver/NVDA
+- **SiteNav/Footer polish** — CTA bar mobile, `bg-white`/`border-ink-30` → token; `@source` admin/ui dipersempit
+- **Dashboard polish** — `ring-offset` tombol primary; tabel tanpa scroll bersarang; sidebar tablet; target >100%
 
 ## Known issues
 
 - Belum ada linter/formatter (eslint/prettier); gate = typecheck + vitest + `npm pack --dry-run`.
-- Admin memakai `--primary #009DFB`: tombol putih di atasnya kontras 2,9:1 (gagal AA, lihat DESIGN-LANGUAGE §Kontras).
 - Primitif shadcn-vue hanya di `src/admin/ui`; landing (`src/landing`) memakainya via `#admin/ui/*` (D-18) sampai dipindah ke `src/ui`.
 
 ## Log sesi
@@ -58,7 +60,9 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
-| 2026-11-30 | SiteNav, SiteFooter | Subpath `/landing` (D-18): SiteNav transparan→pill + Sheet mobile, SiteFooter props+slot, v0.4.0; 140 test hijau |
+| 2026-11-30 | Dashboard admin a11y | Primary #0047C2, ring/border ≥3:1, skip link+nav, tabel data grafik, kolom tabel auto; v0.5.0, 146 test hijau |
+| 2026-11-30 | SiteNav polish | Simplify + menu desktop di `lg`, garis aktif statis, tutup Sheet 40px, helper import-graph test |
+| 2026-11-30 | SiteNav, SiteFooter | Subpath `/landing` (D-18): SiteNav transparan→pill+Sheet mobile, SiteFooter props+slot, v0.4.0; 140 test hijau |
 | 2026-11-30 | Varian landing Group | Kartu kaca `data-surface=glass` + `.theme-landing-inverse` di tokens.css, v0.3.1; 122 test hijau |
 | 2026-11-29 | Facet opsi async | `meta.filter.loadOptions`: cari opsi ke server (debounce, abort, error+Coba lagi); M5 selesai, 120 test hijau |
 | 2026-11-29 | Facet dengan kotak cari | Facet tabel → Popover+Command, cari otomatis bila opsi >15 (`searchable`); 115 test hijau |
@@ -66,5 +70,3 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 | 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
 | 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |
 | 2026-11-29 | Subpath admin | `/admin/charts` & `/admin/table` terpisah, inti bebas Unovis/TanStack, v0.3.0; 69 test hijau |
-| 2026-11-29 | DataTable admin | AdminDataTable client/server + seleksi, aksi baris, expand, multi-sort, nomor halaman; 65 test hijau |
-| 2026-11-29 | Token v0.2 | Palet D-11, tipografi D-16, whitespace D-13, .theme-landing; v0.2.0, 38 test hijau |

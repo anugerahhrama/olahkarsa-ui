@@ -13,12 +13,29 @@ describe('AdminShell', () => {
         const w = mount(AdminShell, { props: { nav }, slots: { default: '<p>isi</p>' } });
         expect(w.text()).toContain('Konten');
         expect(w.text()).toContain('isi');
-        const links = w.findAll('a');
+        const links = w.findAll('nav a');
         expect(links.map((a) => a.attributes('href'))).toEqual(['/admin', '/admin/news']);
         expect(links[0]!.attributes('aria-current')).toBe('page');
         expect(links[0]!.attributes('data-active')).toBe('true');
         expect(links[1]!.attributes('aria-current')).toBeUndefined();
         expect(w.text()).toContain('3');
+    });
+
+    it('a11y: skip link pertama menuju konten, satu <main>, sidebar di landmark nav', () => {
+        const w = mount(AdminShell, { props: { nav }, slots: { default: '<p>isi</p>' } });
+        const skip = w.find('[data-testid="admin-skip-link"]');
+        expect(skip.attributes('href')).toBe('#admin-content');
+        expect(w.find('a').element).toBe(skip.element);
+        expect(w.find('#admin-content').text()).toContain('isi');
+        expect(w.findAll('main')).toHaveLength(1);
+        expect(w.find('nav').attributes('aria-label')).toBe('Navigasi admin');
+    });
+
+    it('a11y: angka badge dibacakan dengan artinya di dalam tautan', () => {
+        const withLabel = [{ items: [{ title: 'Kontak masuk', href: '/admin/leads', badge: 4, badgeLabel: 'belum dibaca' }] }];
+        const w = mount(AdminShell, { props: { nav: withLabel } });
+        expect(w.find('nav a .sr-only').text()).toBe(', 4 belum dibaca');
+        expect(w.find('[data-sidebar="menu-badge"]').attributes('aria-hidden')).toBe('true');
     });
 
     it('grup berlabel bisa dilipat dan dibuka lagi', async () => {

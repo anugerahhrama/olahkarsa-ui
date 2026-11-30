@@ -185,7 +185,8 @@
     --popover: #ffffff;
     --popover-foreground: #101010;
 
-    --primary: #009dfb;
+    /* Tombol, badge, tautan aktif: putih di atasnya 7,8:1 (D-19). #009DFB tetap untuk ring & grafik. */
+    --primary: var(--color-brand-action);
     --primary-foreground: #ffffff;
     /* Untuk teks/link di atas putih — lulus WCAG AA (5.87:1). Lihat D-09. */
     --primary-strong: #0069a7;
@@ -200,8 +201,10 @@
     --destructive: #f14141;
     --destructive-foreground: #ffffff;
     --border: #ededed;
-    --input: #d6d6d6;
-    --ring: #009dfb;
+    /* Border kontrol form ≥3:1 terhadap latar (WCAG 1.4.11). */
+    --input: #878787;
+    /* Ring fokus dipakai 70%: tetap ≥3:1 di atas putih (D-20). */
+    --ring: var(--color-brand-action);
 
     /* Grafik: turunan brand + semantic, urutan kontras tinggi */
     --chart-1: #009dfb;
@@ -217,7 +220,7 @@
     --sidebar-accent: #f0f0f0;
     --sidebar-accent-foreground: #383838;
     --sidebar-border: #e8e8e8;
-    --sidebar-ring: #009dfb;
+    --sidebar-ring: var(--color-brand-action);
 }
 
 .dark {
@@ -228,7 +231,7 @@
     --popover: #101010;
     --popover-foreground: #ffffff;
 
-    --primary: #009dfb;
+    --primary: var(--color-brand-action);
     --primary-foreground: #ffffff;
     --primary-strong: #33b1fc;
 
@@ -241,8 +244,8 @@
     --destructive: #f14141;
     --destructive-foreground: #ffffff;
     --border: #383838;
-    --input: #383838;
-    --ring: #009dfb;
+    --input: #6b6b6b;
+    --ring: #33b1fc;
 
     --chart-1: #33b1fc;
     --chart-2: #ccebfe;
@@ -257,7 +260,7 @@
     --sidebar-accent: #282828;
     --sidebar-accent-foreground: #f5f5f5;
     --sidebar-border: #282828;
-    --sidebar-ring: #009dfb;
+    --sidebar-ring: #33b1fc;
 }
 
 /* ------------------------------------------------------------------ */

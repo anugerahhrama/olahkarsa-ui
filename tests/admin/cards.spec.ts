@@ -7,8 +7,8 @@ describe('AdminStatCard', () => {
         const w = mount(AdminStatCard, { props: { label: 'Pengunjung', value: '12.400', delta: 12.5, deltaLabel: 'dari bulan lalu' } });
         const trend = w.find('[data-trend]');
         expect(trend.attributes('data-trend')).toBe('up');
-        expect(trend.classes()).toContain('text-success');
-        expect(trend.text()).toContain('+12.5%');
+        expect(trend.classes()).toContain('text-success-pressed');
+        expect(trend.text()).toContain('+12,5%');
         expect(w.text()).toContain('dari bulan lalu');
     });
 
@@ -16,7 +16,7 @@ describe('AdminStatCard', () => {
         const w = mount(AdminStatCard, { props: { label: 'Leads', value: 40, delta: -3 } });
         const trend = w.find('[data-trend]');
         expect(trend.attributes('data-trend')).toBe('down');
-        expect(trend.classes()).toContain('text-error');
+        expect(trend.classes()).toContain('text-error-pressed');
         expect(trend.text()).toContain('-3%');
     });
 

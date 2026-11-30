@@ -9,7 +9,7 @@ Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bah
 ```jsonc
 // package.json app
 "dependencies": {
-    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.4.0"
+    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.5.0"
 }
 ```
 
@@ -193,12 +193,18 @@ const nav: AdminNavGroup[] = [
 - **Slot `AdminShell`:** `default` (isi halaman), `brand`, `search`, `topbar-actions`, `user-menu`, dan `sidebar-footer`.
 - **Grup nav** berlabel bisa dilipat (`collapsible: false` untuk mematikan, `defaultOpen: false` untuk tertutup di awal). Saat sidebar diciutkan ke ikon, semua item tetap tampil.
 - **Pencarian:** `AdminSearchTrigger` hanya memancarkan `open` (klik atau ⌘K/Ctrl+K). Command palette disediakan app.
-- **`tone`** pada `AdminStatCard`: `primary` · `success` · `warning` · `error` · `info`, dipetakan ke token status di `tokens.css`.
+- **Aksesibilitas (WCAG 2.1 AA):**
+  - `AdminShell` merender skip link "Lewati ke konten" (`skip-link-label`) menuju `#admin-content`, dan menu sidebar ada di landmark `<nav>` (`nav-label`, default "Navigasi admin"). Isi halaman tidak perlu `<main>` sendiri.
+  - Badge nav: isi `badgeLabel` (mis. `'belum dibaca'`), supaya tautan dibacakan "Kontak masuk, 4 belum dibaca".
+  - `AdminOverviewChart` menyediakan tabel data `sr-only` untuk series aktif (`period-label`, default "Periode").
+  - `AdminDataTable`: `row-label="(row) => row.title"` membuat label kontrol per baris bisa dibedakan ("Aksi: Judul"), dan memberi nama baris yang bisa diklik.
+  - `CardTitle` default `<h2>`, karena kartu biasanya langsung di bawah judul halaman. Untuk kartu bersarang, pakai `as="h3"`.
+- **`tone`** pada `AdminStatCard`: `primary` · `success` · `warning` · `error` · `info`, dipetakan ke token status di `tokens.css`. Di bawah `sm` kartu diringkas (tanpa chip ikon dan sparkline), jadi grid KPI bisa `grid-cols-2` sejak ponsel. Delta diformat `id-ID` (`+12,5%`), dan warna teksnya memakai tingkat `*-pressed` supaya lulus AA.
 - **Chart:** `AdminOverviewChart` menerima `labels` (sumbu X) dan `series` (`{ key, label, data, format?, color? }`, satu tab per series; `v-model:active` opsional). Total di kartu = jumlah deret aktif. `AdminDonutChart` menerima `slices` (`{ label, value, color? }`). `AdminGoalProgress` menerima `goals` (`{ label, value, target, format? }`), persen dijepit 0–100. `color` = 1–5 → token `--chart-1…5`; tanpa `color`, warna urut posisi.
 - **Tabel lanjutan (`AdminDataTable`):**
   - *Filter faceted:* tambahkan `meta: { filter: { options: [{ label, value, icon? }] } }` di kolom. Tombol filter muncul di toolbar. Mode client menampilkan jumlah per opsi; kalau `options` kosong, opsi diambil dari nilai unik. Mode server **wajib** mendeklarasikan `options`, dan filter dikirim di `update:state` sebagai `columnFilters: [{ id, value: string[] }]`.
   - *Facet async:* untuk opsi yang banyak (penulis, organisasi), isi `meta.filter.loadOptions: (query, { signal }) => Promise<{ label, value, icon? }[]>`. Fungsi ini dipanggil saat popover dibuka (query `''`) dan tiap kata kunci berubah, setelah jeda `debounce` (default 300 ms). Request lama dibatalkan lewat `signal`, dan hasil basi diabaikan. Kotak cari selalu tampil, jumlah per opsi tidak ditampilkan, dan hasil tidak disaring lagi di klien. Opsi terpilih tetap tampil di atas walau tidak ada di hasil. Untuk nilai terpilih dari state awal (mis. URL), berikan labelnya lewat `options`. Contoh: `loadOptions: (q, { signal }) => fetch('/api/penulis?q=' + encodeURIComponent(q), { signal }).then((r) => r.json())`.
-  - *Kolom:* tombol **Kolom** (`column-toggle`, default aktif) untuk menyembunyikan dan menyematkan kolom kiri/kanan. `resizable` membuat lebar kolom bisa digeser (klik dua kali = lebar awal, `size` di definisi kolom = lebar default). Semuanya ada di `v-model:view` (`columnVisibility`, `columnPinning`, `columnSizing`). View ini terpisah dari `update:state`, jadi tidak memicu query ulang, dan app bebas menyimpannya (mis. localStorage). Di layar kecil, sematkan seperlunya saja karena kolom tersemat tidak ikut tergulir.
+  - *Kolom:* tombol **Kolom** (`column-toggle`, default aktif) untuk menyembunyikan dan menyematkan kolom kiri/kanan. `resizable` membuat lebar kolom bisa digeser. Kolom ber-`size` memakai lebar itu, sedangkan kolom tanpa `size` berbagi sisa lebar tabel (minimal 100 px) sampai digeser. Klik dua kali mengembalikan lebar awal. Kolom angka: `meta: { align: 'end' }` membuat header dan sel rata kanan dengan `tabular-nums`. Semuanya ada di `v-model:view` (`columnVisibility`, `columnPinning`, `columnSizing`). View ini terpisah dari `update:state`, jadi tidak memicu query ulang, dan app bebas menyimpannya (mis. localStorage). Di layar kecil, sematkan seperlunya saja karena kolom tersemat tidak ikut tergulir.
   - *Header menempel:* `sticky-header` + `max-height="32rem"`.
   - *CSV:* `exportable` (+ `csv-filename`, `csv-delimiter`). Mode client mengunduh semua baris terfilter & terurut dari kolom yang tampil. Nama kolom diambil dari `meta.label` → `header` → `id`, dan nilainya dari `meta.csv(row)` kalau ada. Mode server memancarkan `export` (`{ state, columns }`): app mengambil semua baris lalu memanggil `downloadCsv(nama, toCsv(columns.map((c) => c.label), rows))`. `toCsv` meng-escape sel yang diawali `= + - @` supaya tidak dieksekusi sebagai formula Excel.
 - **Konfirmasi:** `const confirm = useConfirm(); if (await confirm({ title: 'Hapus berita?', description, confirmText?, cancelText?, tone?, action? })) …`. Hasilnya `true` kalau dikonfirmasi, `false` kalau dibatalkan, ditekan Esc, atau digantikan panggilan baru. `action` boleh async: tombol akan loading dan dialog baru tertutup setelah selesai. Kalau `action` reject, dialog tetap terbuka (tampilkan error sendiri, misalnya dengan toast). `AdminShell` sudah memasang `<AdminConfirmHost />`. Tanpa shell, pasang sekali di root app. State-nya global per modul, jadi tidak untuk SSR. Versi deklaratif: `<AdminConfirmDialog v-model:open title="…" :action="hapus" @confirm @cancel>` dengan slot `trigger` dan `default`. `tone` default `destructive`, teks default `Hapus`/`Batal`.
@@ -216,6 +222,18 @@ Impor berikut pindah dari `@olahkarsa/ui/admin` (breaking):
 - `AdminDataTable`, `pageCount`, `pageRangeText`, `valueUpdater`, serta tipe `AdminColumnDef`, `AdminSortingState`, `AdminTablePagination`, `AdminTableState`, `AdminTableLabels`, `AdminRowSelection`, `AdminTableDensity` → `@olahkarsa/ui/admin/table`
 
 `AdminGoalProgress`, tipe chart (`AdminChartSeries`, `AdminDonutSlice`, `AdminGoal`), dan helper warna chart tetap di `@olahkarsa/ui/admin`.
+
+### Migrasi ke v0.5.0
+
+Tidak ada perubahan impor. Yang berubah tampilan dan aksesibilitasnya (D-19, D-20):
+
+- `--primary` admin `#009DFB` → `#0047C2` (tombol, badge default, checkbox terpilih). `#009DFB` tetap untuk grafik dan logo.
+- Ring fokus lebih tegas (`--ring` `#0047C2`, primitif `ring-ring/70`) dan border input lebih gelap (`--input` `#878787`). Tema landing ikut mewarisi `--input`.
+- `CardTitle` kini `<h2>`. Kartu yang bersarang di bawah judul kartu lain → `as="h3"`.
+- `AdminShell` merender `<main>` sendiri plus skip link. Jangan bungkus isi halaman dengan `<main>` lagi.
+- `AdminDataTable` `resizable`: kolom tanpa `size` kini berbagi lebar (bukan 150 px tetap). Beri `size` kalau butuh lebar pasti.
+- `AdminStatCard` diringkas di bawah `sm`, jadi grid KPI bisa `grid-cols-2` di ponsel.
+- `SiteNav`: menu desktop muncul mulai `lg` (1024 px). Di bawahnya hamburger.
 
 Pengembangan lokal: `npm run dev` (playground di `playground/`), `npm test`, `npm run typecheck`. Primitif shadcn-vue ada di `src/admin/ui` dan di-generate dengan `npx shadcn-vue@2.9.0 add <nama>`. Setelah generate, cek bahwa impornya memakai `#admin/...`, bukan `cn`.
 

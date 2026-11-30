@@ -26,6 +26,15 @@ describe('AdminOverviewChart', () => {
         expect(w.emitted('update:active')?.at(-1)).toEqual(['revenue']);
     });
 
+    it('a11y: grafik aria-hidden, data series aktif tersedia sebagai tabel sr-only', () => {
+        const w = mount(AdminOverviewChart, { props: { title: 'Overview', labels: ['Jan', 'Feb', 'Mar'], series }, global: { stubs } });
+        const table = w.find('[data-testid="overview-sr-table"]');
+        expect(table.classes()).toContain('sr-only');
+        expect(table.find('caption').text()).toBe('Overview: Pendapatan');
+        expect(table.findAll('tbody tr').map((r) => r.text())).toEqual(['JanRp1', 'FebRp2', 'MarRp3']);
+        expect(w.find('[data-slot="chart"]').attributes('aria-hidden')).toBe('true');
+    });
+
     it('loading → skeleton, tanpa tab', () => {
         const w = mount(AdminOverviewChart, { props: { title: 'O', labels: [], series, loading: true }, global: { stubs } });
         expect(w.find('[data-testid="overview-skeleton"]').exists()).toBe(true);

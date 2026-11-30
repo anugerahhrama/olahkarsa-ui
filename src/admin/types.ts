@@ -10,6 +10,8 @@ export interface AdminNavItem {
     /** Ditentukan app (paket tidak tahu router). */
     active?: boolean;
     badge?: string | number;
+    /** Arti angka badge untuk pembaca layar, mis. "belum dibaca" → "Kontak masuk, 4 belum dibaca". */
+    badgeLabel?: string;
 }
 
 export interface AdminNavGroup {

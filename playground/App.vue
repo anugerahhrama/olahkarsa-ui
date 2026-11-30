@@ -60,7 +60,7 @@ const nav = computed<AdminNavGroup[]>(() =>
         {
             label: 'Leads',
             items: [
-                { title: 'Kontak masuk', href: '/admin/leads', icon: Inbox, badge: 4 },
+                { title: 'Kontak masuk', href: '/admin/leads', icon: Inbox, badge: 4, badgeLabel: 'belum dibaca' },
                 { title: 'Newsletter', href: '/admin/newsletter', icon: Mail },
             ],
         },
@@ -158,7 +158,7 @@ const postColumns: AdminColumnDef<Post>[] = [
         header: 'Status',
         meta: { filter: { options: [{ label: 'Terbit', value: 'Terbit', icon: CircleCheck }, { label: 'Draf', value: 'Draf', icon: CircleDashed }] } },
     },
-    { accessorKey: 'views', header: 'Dilihat', cell: ({ getValue }) => (getValue() as number).toLocaleString('id-ID') },
+    { accessorKey: 'views', header: 'Dilihat', size: 110, meta: { align: 'end' }, cell: ({ getValue }) => (getValue() as number).toLocaleString('id-ID') },
     { accessorKey: 'date', header: 'Tanggal' },
 ];
 
@@ -266,7 +266,7 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                 <Button variant="outline" @click="loading = !loading">Muat ulang</Button>
             </template>
         </AdminPageHeader>
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <AdminStatCard label="Pengunjung" value="12.480" :delta="12.5" delta-label="dari bulan lalu" :icon="Eye" tone="primary" :trend="[8, 9, 7, 10, 9, 11, 10, 12, 11, 13, 12, 14]" :loading="loading" />
             <AdminStatCard label="Kontak masuk" value="38" :delta="-4.2" delta-label="dari bulan lalu" :icon="Inbox" tone="error" :trend="[14, 15, 13, 12, 13, 11, 12, 10, 11, 10, 9, 10]" :loading="loading" />
             <AdminStatCard label="Berita terbit" value="9" :delta="0" delta-label="dari bulan lalu" :icon="Newspaper" tone="success" :trend="[3, 4, 3, 5, 4, 4, 5, 4, 5, 5, 4, 5]" :loading="loading" />
@@ -286,6 +286,16 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
         </div>
         <div class="grid gap-4 xl:grid-cols-3">
             <AdminGoalProgress title="Target bulanan" description="November 2026" :goals="goals" :loading="loading" />
+            <AdminEmptyState
+                class="xl:col-span-2"
+                :icon="CalendarX2"
+                title="Belum ada agenda"
+                description="Agenda yang dijadwalkan akan tampil di sini."
+            >
+                <template #actions>
+                    <Button variant="ghost"><Plus /> Tambah agenda</Button>
+                </template>
+            </AdminEmptyState>
         </div>
         <Card>
             <CardHeader>
@@ -306,6 +316,7 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                     :data="postList"
                     :loading="loading"
                     :row-key="(p) => String(p.id)"
+                    :row-label="(p) => p.title"
                     :density="density"
                     selectable
                     search-placeholder="Cari berita…"
@@ -365,40 +376,28 @@ fetchPosts({ sorting: [], globalFilter: '', pagination: { pageIndex: 0, pageSize
                 />
             </CardContent>
         </Card>
-        <div class="grid gap-4 xl:grid-cols-3">
-            <AdminEmptyState
-                class="xl:col-span-1"
-                :icon="CalendarX2"
-                title="Belum ada agenda"
-                description="Agenda yang dijadwalkan akan tampil di sini."
-            >
-                <template #actions>
-                    <Button variant="ghost"><Plus /> Tambah agenda</Button>
-                </template>
-            </AdminEmptyState>
-            <Card class="xl:col-span-2">
-                <CardHeader>
-                    <CardTitle>Kategori berita</CardTitle>
-                    <CardDescription>AdminFormSheet — form pendek di Sheet, Enter submit, simulasi simpan 800 ms</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <AdminFormSheet
-                        v-model:open="categorySheet"
-                        title="Tambah kategori"
-                        description="Kategori dipakai untuk mengelompokkan berita."
-                        :action="saveCategory"
-                        @cancel="onAction('form kategori dibatalkan')"
-                    >
-                        <template #trigger>
-                            <Button><Plus /> Tambah kategori</Button>
-                        </template>
-                        <label class="grid gap-2 text-sm font-medium">Nama <Input v-model="categoryName" required placeholder="mis. Riset" /></label>
-                        <label class="grid gap-2 text-sm font-medium">Slug <Input placeholder="riset" /></label>
-                        <label class="grid gap-2 text-sm font-medium">Deskripsi <Input placeholder="Opsional" /></label>
-                    </AdminFormSheet>
-                </CardContent>
-            </Card>
-        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Kategori berita</CardTitle>
+                <CardDescription>AdminFormSheet — form pendek di Sheet, Enter submit, simulasi simpan 800 ms</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <AdminFormSheet
+                    v-model:open="categorySheet"
+                    title="Tambah kategori"
+                    description="Kategori dipakai untuk mengelompokkan berita."
+                    :action="saveCategory"
+                    @cancel="onAction('form kategori dibatalkan')"
+                >
+                    <template #trigger>
+                        <Button><Plus /> Tambah kategori</Button>
+                    </template>
+                    <label class="grid gap-2 text-sm font-medium">Nama <Input v-model="categoryName" required placeholder="mis. Riset" /></label>
+                    <label class="grid gap-2 text-sm font-medium">Slug <Input placeholder="riset" /></label>
+                    <label class="grid gap-2 text-sm font-medium">Deskripsi <Input placeholder="Opsional" /></label>
+                </AdminFormSheet>
+            </CardContent>
+        </Card>
         <AdminPageHeader title="Pengaturan" description="Contoh AdminFormSection (split & stacked)." />
         <AdminFormSection title="Profil" description="Nama dan email yang tampil di dashboard.">
             <label class="grid gap-2 text-sm font-medium">Nama <Input default-value="Siti Nur Aisyah" /></label>

@@ -39,6 +39,8 @@ declare module '@tanstack/vue-table' {
         filter?: AdminColumnFilterMeta;
         /** Nilai CSV kalau berbeda dari `getValue()` (mis. kolom yang hanya punya `cell`). */
         csv?: (row: TData) => string | number | boolean | null | undefined;
+        /** `'end'` untuk kolom angka: header & sel rata kanan, digit `tabular-nums`. */
+        align?: 'start' | 'end';
     }
 }
 

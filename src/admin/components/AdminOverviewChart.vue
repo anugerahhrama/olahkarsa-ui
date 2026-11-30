@@ -19,8 +19,10 @@ const props = withDefaults(
         loading?: boolean;
         /** Tinggi area chart dalam px. */
         height?: number;
+        /** Judul kolom label pada tabel data untuk pembaca layar. */
+        periodLabel?: string;
     }>(),
-    { height: 260 },
+    { height: 260, periodLabel: 'Periode' },
 );
 
 /** Key series aktif; tanpa v-model jatuh ke series pertama. */
@@ -94,7 +96,8 @@ const gradientId = `overview-fill-${Math.random().toString(36).slice(2, 8)}`;
                         <p class="text-2xl font-semibold tracking-tight tabular-nums" data-testid="overview-total">{{ total }}</p>
                     </div>
                 </div>
-                <ChartContainer :config="tooltipConfig" class="aspect-auto" :style="{ height: `${height}px` }" cursor>
+                <!-- Grafik hanya visual; datanya untuk pembaca layar ada di tabel sr-only di bawah (WCAG 1.1.1). -->
+                <ChartContainer :config="tooltipConfig" class="aspect-auto" :style="{ height: `${height}px` }" cursor aria-hidden="true">
                     <svg width="0" height="0" class="absolute" aria-hidden="true">
                         <defs>
                             <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
@@ -112,6 +115,21 @@ const gradientId = `overview-fill-${Math.random().toString(36).slice(2, 8)}`;
                         <ChartCrosshair :template="tooltip" :color="color" />
                     </VisXYContainer>
                 </ChartContainer>
+                <table class="sr-only" data-testid="overview-sr-table">
+                    <caption>{{ title }}: {{ current?.label }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{{ periodLabel }}</th>
+                            <th scope="col">{{ current?.label }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(label, i) in labels" :key="label">
+                            <th scope="row">{{ label }}</th>
+                            <td>{{ rows[i]?.value ?? '' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </template>
         </CardContent>
     </Card>

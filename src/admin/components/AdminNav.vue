@@ -53,9 +53,10 @@ const isOpen = (group: AdminNavGroup, index: number) =>
                                 <AdminLink :href="item.href" :aria-current="item.active ? 'page' : undefined">
                                     <component :is="item.icon" v-if="item.icon" />
                                     <span>{{ item.title }}</span>
+                                    <span v-if="item.badge !== undefined" class="sr-only">, {{ [item.badge, item.badgeLabel].filter((v) => v !== undefined && v !== '').join(' ') }}</span>
                                 </AdminLink>
                             </SidebarMenuButton>
-                            <SidebarMenuBadge v-if="item.badge !== undefined">
+                            <SidebarMenuBadge v-if="item.badge !== undefined" aria-hidden="true">
                                 <Badge variant="secondary" class="rounded-full tabular-nums">{{ item.badge }}</Badge>
                             </SidebarMenuBadge>
                         </SidebarMenuItem>

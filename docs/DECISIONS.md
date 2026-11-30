@@ -229,7 +229,7 @@ Diganti satu `--radius` per tema (D-15). Nilainya hampir sama: tombol 12, kartu 
 
 Disepakati 2026-11-12. Komponen landing memakai **komponen shadcn-vue apa adanya** (varian dan ukuran bawaan). Identitas brand masuk hanya lewat **variabel tema**, bukan wrapper atau kelas override.
 
-- **Scope tema:** kelas `.theme-landing` di root layout landing. Admin dan `:root` tetap memakai tema dasar (`--primary` `#009DFB`, `--radius` 8px).
+- **Scope tema:** kelas `.theme-landing` di root layout landing. Admin dan `:root` tetap memakai tema dasar (`--radius` 8px). ~~`--primary` `#009DFB`~~ → `#0047C2` sejak D-19.
 - **Portal:** konten yang di-teleport ke `<body>` (Sheet, Dialog, DropdownMenu, NavigationMenu, Popover) berada di luar root layout. Konten itu wajib diberi kelas `theme-landing` juga.
 - **Jangan override kelas komponen** (warna, radius, tinggi, font). Kalau tampilannya perlu berubah, ubah variabel tema. Kelas layout seperti `w-full` dan `shrink-0` boleh.
 - **Satu radius:** `--radius` landing 14px, lalu turunannya `sm` 10 · `md` 12 (tombol) · `lg` 14 · `xl` 18 (kartu). Hero memakai `rounded-3xl` (24px). `--radius-xl = calc(var(--radius) + 4px)` didefinisikan di `@theme`. `2xl` sengaja tidak diturunkan supaya admin tidak ikut berubah.
@@ -302,3 +302,19 @@ Disepakati 2026-11-30 saat membangun `SiteNav` dan `SiteFooter` (v0.4.0).
 2. ~~Angkat token ke `olahkarsa-ui` v0.2~~ **Selesai di v0.2.0** (palet, tipografi, whitespace, `.theme-landing`). Komponen bersama menyusul.
 3. Lanjutkan ke Consulting, Blog, Event, dan Report, lalu admin dashboard bergaya Zenith dari blok shadcn-vue.
 
+## D-19 · Primary admin = `#0047C2`
+
+Disepakati 2026-11-30, dari kritik desain dashboard admin. `--primary` di `:root` dan `.dark` kini `var(--color-brand-action)` (`#0047C2`), sama dengan landing.
+
+- **Alasan:** teks putih di atas `#009DFB` hanya 2,91:1 (D-09), dan itu mengenai semua tombol utama, badge default, dan elemen aktif di admin. Dengan `#0047C2` rasionya 7,8:1.
+- **`#009DFB` tetap** untuk `--chart-1`, `--color-brand`, dan ikon/logo, yaitu elemen yang bukan latar teks. ~~`--ring`, `--sidebar-ring`~~ dipindah oleh D-20.
+- **Mode gelap** memakai nilai yang sama supaya teks tombol tetap lulus AA.
+
+## D-20 · Fokus & kontrol form lulus WCAG 1.4.11 di admin
+
+Disepakati 2026-11-30, dari audit aksesibilitas dashboard admin.
+
+- **Ring fokus:** `--ring` dan `--sidebar-ring` di `:root` = `#0047C2`, di `.dark` = `#33B1FC`. Primitif memakai `ring-ring/70` (sebelumnya `/50`), sehingga ring di atas putih ±4:1. Sebelumnya `#009DFB` 50% hanya ±1,8:1.
+- **Border kontrol form:** `--input` = `#878787` (terang, 3,6:1) dan `#6B6B6B` (gelap, 3,6:1). Sebelumnya `#D6D6D6` (1,45:1) dan `#383838` (1,62:1). Tema landing ikut mewarisi nilai terang ini.
+- **Area klik checkbox** diperluas ke 24 px lewat `after:-inset-1`, tanpa mengubah ukuran visualnya.
+- **Struktur:** satu `<main>` (`SidebarInset`), skip link di `AdminShell`, sidebar di `<nav>`, dan `CardTitle` default `<h2>`.

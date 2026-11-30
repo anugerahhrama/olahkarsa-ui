@@ -84,6 +84,8 @@ const props = withDefaults(
         labels?: Partial<AdminTableLabels>;
         /** Id baris. Wajib untuk seleksi di mode server (default: indeks baris). */
         rowKey?: (row: T) => string;
+        /** Nama baris untuk pembaca layar (mis. judul): "Pilih {nama}", "Aksi {nama}", dan nama baris yang bisa diklik. */
+        rowLabel?: (row: T) => string;
         /** Tampilkan kolom checkbox; pakai bersama `v-model:selection`. */
         selectable?: boolean;
         selection?: AdminRowSelection;
@@ -494,11 +496,50 @@ function exportCsv() {
     downloadCsv(props.csvFilename, toCsv(columns.map((c) => c.label), rows, { delimiter: props.csvDelimiter }));
 }
 
+/** "Aksi" → "Aksi: Judul baris" bila `rowLabel` diisi, supaya kontrol per baris bisa dibedakan. */
+function labelFor(base: string, row: T) {
+    const name = props.rowLabel?.(row);
+    return name ? `${base}: ${name}` : base;
+}
+
 // ---- Lebar, pin, header menempel ----
 const fixedLayout = computed(() => !!props.resizable);
-const tableStyle = computed<CSSProperties | undefined>(() =>
-    fixedLayout.value ? { width: `${table.getTotalSize()}px`, minWidth: '100%' } : undefined,
-);
+/** Lebar minimum kolom tanpa `size` yang belum digeser; kolom seperti ini berbagi sisa lebar tabel. */
+const AUTO_COLUMN_MIN = 100;
+
+/** Id kolom yang `size`-nya ditulis di definisi (TanStack mengisi default 150 ke semua `columnDef`). */
+const sizedColumnIds = computed(() => {
+    const ids = new Set<string>();
+    const walk = (defs: AdminColumnDef<T, any>[]) =>
+        defs.forEach((def) => {
+            const d = def as { id?: string; accessorKey?: string; size?: number; columns?: AdminColumnDef<T, any>[] };
+            if (d.columns) walk(d.columns);
+            else if (d.size !== undefined) ids.add(d.id ?? String(d.accessorKey).replaceAll('.', '_'));
+        });
+    walk(allColumns.value);
+    return ids;
+});
+
+/** Kolom ber-`size` (atau sudah digeser) punya lebar pasti; sisanya mengisi ruang tersisa. */
+function hasFixedWidth(column: Column<T, unknown>) {
+    return sizedColumnIds.value.has(column.id) || column.id in columnSizing.value;
+}
+
+const tableStyle = computed<CSSProperties | undefined>(() => {
+    if (!fixedLayout.value) return undefined;
+    const min = table.getVisibleLeafColumns().reduce((sum, c) => sum + (hasFixedWidth(c) ? c.getSize() : AUTO_COLUMN_MIN), 0);
+    return { width: '100%', minWidth: `${min}px` };
+});
+
+/** Kunci lebar tampilan kolom auto sebelum digeser, supaya pegangan tidak melompat ke lebar default. */
+function startResize(header: Header<T, unknown>, event: MouseEvent | TouchEvent) {
+    const id = header.column.id;
+    if (!hasFixedWidth(header.column)) {
+        const th = (event.currentTarget as HTMLElement).closest('th');
+        if (th) columnSizing.value = { ...columnSizing.value, [id]: Math.round(th.getBoundingClientRect().width) };
+    }
+    header.getResizeHandler()(event);
+}
 
 const EDGE_LEFT = 'inset -1px 0 0 var(--border)';
 const EDGE_RIGHT = 'inset 1px 0 0 var(--border)';
@@ -509,7 +550,7 @@ function columnStyle(column: Column<T, unknown>, isHeader = false): CSSPropertie
     const style: CSSProperties = {};
     const shadows: string[] = [];
     // Kolom tersemat butuh lebar pasti supaya offset sticky kolom berikutnya tepat.
-    if (fixedLayout.value || pinned) {
+    if ((fixedLayout.value && hasFixedWidth(column)) || pinned) {
         const w = `${column.getSize()}px`;
         style.width = w;
         if (pinned) {
@@ -540,6 +581,7 @@ function headClass(header: Header<T, unknown>) {
         props.stickyHeader ? 'top-0' : undefined,
         props.stickyHeader && pinned ? 'z-20' : sticky ? 'z-10' : undefined,
         props.resizable ? 'overflow-hidden text-ellipsis' : undefined,
+        header.column.columnDef.meta?.align === 'end' ? 'text-right' : undefined,
     ];
 }
 
@@ -549,6 +591,7 @@ function cellClass(column: Column<T, unknown>) {
         cellPadding.value,
         pinned ? 'sticky z-[1] bg-background in-data-[state=selected]:bg-muted' : undefined,
         fixedLayout.value ? 'overflow-hidden text-ellipsis' : undefined,
+        column.columnDef.meta?.align === 'end' ? 'text-right tabular-nums' : undefined,
     ];
 }
 
@@ -697,7 +740,7 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                     v-if="header.column.getCanSort()"
                                     variant="ghost"
                                     size="sm"
-                                    class="-ml-3"
+                                    :class="header.column.columnDef.meta?.align === 'end' ? '-mr-3' : '-ml-3'"
                                     :data-testid="`sort-${header.column.id}`"
                                     @click="header.column.getToggleSortingHandler()?.($event)"
                                 >
@@ -724,8 +767,8 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                 class="absolute inset-y-0 right-0 w-1.5 cursor-col-resize touch-none select-none hover:bg-border"
                                 :class="header.column.getIsResizing() ? 'bg-primary' : undefined"
                                 :data-testid="`resize-${header.column.id}`"
-                                @mousedown="header.getResizeHandler()($event)"
-                                @touchstart="header.getResizeHandler()($event)"
+                                @mousedown="startResize(header, $event)"
+                                @touchstart="startResize(header, $event)"
                                 @dblclick="header.column.resetSize()"
                                 @click.stop
                             />
@@ -746,7 +789,8 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                 data-testid="table-row"
                                 :data-state="row.getIsSelected() ? 'selected' : undefined"
                                 :tabindex="clickable ? 0 : undefined"
-                                :class="clickable ? 'cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/50' : undefined"
+                                :aria-label="clickable && rowLabel ? rowLabel(row.original) : undefined"
+                                :class="clickable ? 'cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-ring/70' : undefined"
                                 @click="handleRowClick($event, row)"
                                 @keydown="handleRowKeydown($event, row)"
                             >
@@ -761,7 +805,7 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                         v-if="cell.column.id === SELECT"
                                         :model-value="row.getIsSelected()"
                                         :disabled="!row.getCanSelect()"
-                                        :aria-label="text.selectRow"
+                                        :aria-label="labelFor(text.selectRow, row.original)"
                                         data-testid="select-row"
                                         @update:model-value="(v) => row.toggleSelected(v === true)"
                                     />
@@ -770,7 +814,7 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                         v-show="row.getCanExpand()"
                                         variant="ghost"
                                         size="icon-sm"
-                                        :aria-label="text.expand"
+                                        :aria-label="labelFor(text.expand, row.original)"
                                         :aria-expanded="row.getIsExpanded()"
                                         data-testid="row-expand"
                                         @click="row.toggleExpanded()"
@@ -780,7 +824,7 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
                                     <div v-else-if="cell.column.id === ACTIONS" class="flex justify-end">
                                         <DropdownMenu>
                                             <DropdownMenuTrigger as-child>
-                                                <Button variant="ghost" size="icon-sm" :aria-label="text.rowActions" data-testid="row-actions">
+                                                <Button variant="ghost" size="icon-sm" :aria-label="labelFor(text.rowActions, row.original)" data-testid="row-actions">
                                                     <Ellipsis aria-hidden="true" />
                                                 </Button>
                                             </DropdownMenuTrigger>
