@@ -5,6 +5,7 @@ import AdminTopbar from '#admin/components/AdminTopbar.vue';
 import { provideAdminLink } from '#admin/context';
 import type { AdminBreadcrumb, AdminLinkComponent, AdminNavGroup, AdminUser } from '#admin/types';
 import { SidebarInset, SidebarProvider } from '#admin/ui/sidebar';
+import { SIDEBAR_COOKIE_NAME } from '#admin/ui/sidebar/utils';
 
 const props = withDefaults(
     defineProps<{
@@ -13,7 +14,10 @@ const props = withDefaults(
         breadcrumbs?: AdminBreadcrumb[];
         /** `'a'` (default) atau komponen router, mis. `Link` dari `@inertiajs/vue3`. */
         linkComponent?: AdminLinkComponent;
-        /** Kosongkan agar status dibaca dari cookie `sidebar_state`. */
+        /**
+         * Kosongkan agar status dibaca dari cookie `sidebar_state`. Tanpa cookie, sidebar mulai dalam mode
+         * ikon di tablet (768–1023 px) dan terbuka di desktop.
+         */
         defaultOpen?: boolean;
         /** Nama landmark `<nav>` sidebar untuk pembaca layar. */
         navLabel?: string;
@@ -30,10 +34,26 @@ const props = withDefaults(
 );
 
 provideAdminLink(props.linkComponent);
+
+/** Tablet: rentang antara breakpoint mobile primitif sidebar (768) dan `lg` Tailwind (1024). */
+const TABLET_QUERY = '(min-width: 768px) and (max-width: 1023px)';
+
+/**
+ * Nilai awal sekali saat mount (tidak ikut resize). `undefined` = serahkan ke SidebarProvider (cookie/default).
+ * Pilihan user yang tersimpan di cookie selalu menang; tanpa `window` (SSR) perilaku lama.
+ */
+function initialOpen(): boolean | undefined {
+    if (props.defaultOpen !== undefined) return props.defaultOpen;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    if (document.cookie.includes(`${SIDEBAR_COOKIE_NAME}=`)) return undefined;
+    return window.matchMedia(TABLET_QUERY).matches ? false : undefined;
+}
+
+const startOpen = initialOpen();
 </script>
 
 <template>
-    <SidebarProvider v-bind="defaultOpen === undefined ? {} : { defaultOpen }">
+    <SidebarProvider v-bind="startOpen === undefined ? {} : { defaultOpen: startOpen }">
         <!-- WCAG 2.4.1: elemen fokus pertama, lompat melewati sidebar & topbar. -->
         <a
             href="#admin-content"

@@ -25,6 +25,7 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 - ✅ Milestone 1 — Token v0.2 (1 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
 - ✅ Milestone 4 — Paket admin (6 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
 - ✅ Milestone 5 — Admin lanjutan (3 fitur, selesai 2026-11-29) → .ai/archive/milestones.md
+- ✅ Milestone 6 — Dashboard tuntas (1 fitur, selesai 2026-11-30) → .ai/archive/milestones.md
 
 ### Milestone 2 — Komponen bersama
 
@@ -36,19 +37,15 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
 
-### Milestone 6 — Dashboard tuntas
-
-- ⬜ Dashboard polish
-
-### 🚧 Next up: Dashboard polish (Milestone 6)
+### 🚧 Next up: StatusDot, Countdown, SegmentedFilter, EmptyState (Milestone 2)
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
 ## Backlog
 
-- **Dashboard polish** — `ring-offset` tombol primary; tabel tanpa scroll bersarang; sidebar tablet; target >100%
 - **ok-group-app** — hapus salinan glass/inverse di `app.css` setelah pakai tag v0.3.1 (sesi di repo app)
-- **Tag v0.3.0 … v0.6.0** — user buat tag & push (v0.5.0: primary #0047C2; v0.6.0: hero & kartu; README §Migrasi)
+- **Tag v0.3.0 … v0.7.0** — user buat tag & push (lihat README §Migrasi per versi)
+- **package-lock.json** — `version` masih 0.5.0 (tertinggal dari package.json); samakan saat rilis
 - **Primitif bersama** — pindahkan `src/admin/ui` → `src/ui` (`#ui/*`) dipakai admin & landing (keputusan 2026-11-30)
 - **A11y landing** — ring fokus landing `#009DFB` <3:1; ikon/teks "tab baru" di link `_blank`; uji VoiceOver/NVDA
 - **SiteNav/Footer polish** — CTA bar mobile, `bg-white`/`border-ink-30` → token; `@source` admin/ui dipersempit
@@ -64,6 +61,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-30 | Dashboard polish | Ring-offset tombol, tabel tanpa gulir bersarang, sidebar ikon di tablet, capaian >100%; v0.7.0, 167 test hijau |
 | 2026-11-30 | Hero & kartu konten | ContourHero (kontur deterministik+animasi token), ContentCard, HighlightCard; D-21, v0.6.0, 163 test hijau |
 | 2026-11-30 | Dashboard admin a11y | Primary #0047C2, ring/border ≥3:1, skip link+nav, tabel data grafik, kolom tabel auto; v0.5.0, 146 test hijau |
 | 2026-11-30 | SiteNav polish | Simplify + menu desktop di `lg`, garis aktif statis, tutup Sheet 40px, helper import-graph test |
@@ -73,4 +71,3 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 | 2026-11-29 | Facet dengan kotak cari | Facet tabel → Popover+Command, cari otomatis bila opsi >15 (`searchable`); 115 test hijau |
 | 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
 | 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
-| 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |

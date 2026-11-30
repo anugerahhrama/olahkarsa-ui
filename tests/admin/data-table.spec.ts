@@ -607,9 +607,12 @@ describe('AdminDataTable kolom, filter, pin, CSV', () => {
         expect(w.emitted('update:view')!.at(-1)![0]).toMatchObject({ columnPinning: { left: [], right: ['views'] } });
     });
 
-    it('stickyHeader + maxHeight: kontainer gulir dibatasi, th menempel', () => {
+    it('stickyHeader + maxHeight: batas tinggi hanya di lg+ (tanpa gulir bersarang di mobile), th menempel', () => {
         const w = mountTable({ props: { columns: cols, data: items, stickyHeader: true, maxHeight: '20rem' } });
-        expect(w.find('[data-testid="table-scroll"]').attributes('style')).toContain('max-height: 20rem');
+        const frame = w.find('[data-testid="table-frame"]');
+        expect(frame.attributes('style')).toContain('--admin-table-max-h: 20rem');
+        expect(frame.classes().join(' ')).toContain('lg:[&>[data-slot=table-container]]:max-h-');
+        expect(w.find('[data-testid="table-scroll"]').attributes('style') ?? '').not.toContain('max-height');
         expect(w.find('th').classes()).toEqual(expect.arrayContaining(['sticky', 'top-0', 'bg-background']));
     });
 

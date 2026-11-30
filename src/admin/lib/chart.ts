@@ -40,6 +40,12 @@ export function progressPercent(value: number, target: number): number {
     return Math.min(100, Math.max(0, Math.round((value / target) * 100)));
 }
 
+/** Persen capaian tanpa batas atas (9 dari 8 → 113), min 0; target ≤ 0 → 0. Lebar bar tetap pakai `progressPercent`. */
+export function achievementPercent(value: number, target: number): number {
+    if (!(target > 0)) return 0;
+    return Math.max(0, Math.round((value / target) * 100));
+}
+
 export function formatNumber(value: number): string {
     return value.toLocaleString('id-ID');
 }

@@ -100,9 +100,12 @@ const props = withDefaults(
         columnToggle?: boolean;
         /** Lebar kolom bisa digeser dari tepi header. */
         resizable?: boolean;
-        /** Header menempel saat tabel digulir; pakai bersama `maxHeight`. */
+        /** Header menempel saat tabel digulir; pakai bersama `maxHeight` (hanya berlaku di layar `lg`+). */
         stickyHeader?: boolean;
-        /** Tinggi maksimum area tabel (mis. `'32rem'`), selebihnya digulir. */
+        /**
+         * Tinggi maksimum area tabel (mis. `'32rem'`), selebihnya digulir — hanya di layar `lg`+ dan tidak
+         * pernah melebihi tinggi viewport. Di bawah `lg` tabel ikut gulir halaman (tanpa gulir bersarang).
+         */
         maxHeight?: string;
         /** Tombol "CSV". Client: unduh semua baris terfilter. Server: pancarkan `export`. */
         exportable?: boolean;
@@ -595,7 +598,10 @@ function cellClass(column: Column<T, unknown>) {
     ];
 }
 
-const scrollStyle = computed<CSSProperties | undefined>(() => (props.maxHeight ? { maxHeight: props.maxHeight } : undefined));
+// Batas tinggi lewat CSS var di wrapper; kelas `lg:` di template memasangnya ke kontainer gulir primitif Table.
+const scrollFrameStyle = computed<CSSProperties | undefined>(() =>
+    props.maxHeight ? ({ '--admin-table-max-h': props.maxHeight } as CSSProperties) : undefined,
+);
 
 function ariaSort(header: Header<T, unknown>) {
     if (!header.column.getCanSort()) return undefined;
@@ -708,9 +714,16 @@ defineExpose({ table, setPageSize, clearSelection, resetColumnFilters, exportCsv
             </div>
         </div>
 
-        <div class="min-w-0 overflow-hidden rounded-lg border">
-            <!-- `style` & data-testid jatuh ke kontainer gulir primitif Table (header menempel butuh max-height di sana). -->
-            <Table :class="fixedLayout ? 'table-fixed' : undefined" :table-style="tableStyle" :style="scrollStyle" data-testid="table-scroll">
+        <!-- Gulir vertikal di dalam tabel hanya di `lg`+ dan dibatasi tinggi viewport (topbar + toolbar), supaya
+             di mobile/tablet tidak ada area gulir bersarang yang menjebak sentuhan. -->
+        <div
+            class="min-w-0 overflow-hidden rounded-lg border"
+            :class="maxHeight ? 'lg:[&>[data-slot=table-container]]:max-h-[min(var(--admin-table-max-h),calc(100dvh-10rem))]' : undefined"
+            :style="scrollFrameStyle"
+            data-testid="table-frame"
+        >
+            <!-- data-testid jatuh ke kontainer gulir primitif Table. -->
+            <Table :class="fixedLayout ? 'table-fixed' : undefined" :table-style="tableStyle" data-testid="table-scroll">
                 <TableHeader>
                     <TableRow v-for="headerGroup in table.getHeaderGroups()" :key="headerGroup.id">
                         <TableHead

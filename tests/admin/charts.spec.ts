@@ -65,15 +65,19 @@ describe('AdminDonutChart', () => {
 });
 
 describe('AdminGoalProgress', () => {
-    it('persen capaian dijepit dan nilai/target terformat', () => {
+    it('persen capaian > 100 tampil apa adanya + penanda teks, bar dijepit; nilai/target terformat', () => {
         const goals = [
             { label: 'Leads', value: 38, target: 50 },
             { label: 'Berita', value: 9, target: 8, format: (v: number) => `${v} artikel` },
         ];
         const w = mount(AdminGoalProgress, { props: { title: 'Target', goals } });
-        expect(w.findAll('[data-testid="goal-percent"]').map((p) => p.text())).toEqual(['76%', '100%']);
+        expect(w.findAll('[data-testid="goal-percent"]').map((p) => p.text())).toEqual(['76%', '113%']);
+        expect(w.findAll('[data-testid="goal-exceeded"]').map((p) => p.text())).toEqual(['Terlampaui']);
         expect(w.text()).toContain('9 artikel / 8 artikel');
-        expect(w.findAll('[role="progressbar"]').map((p) => p.attributes('aria-valuenow'))).toEqual(['76', '100']);
+        const bars = w.findAll('[role="progressbar"]');
+        expect(bars.map((p) => p.attributes('aria-valuenow'))).toEqual(['76', '100']);
+        expect(bars.map((p) => p.attributes('aria-valuetext'))).toEqual(['76%', '113%, terlampaui']);
+        expect(bars.map((p) => p.attributes('aria-label'))).toEqual(['Leads', 'Berita']);
     });
 
     it('loading → skeleton', () => {

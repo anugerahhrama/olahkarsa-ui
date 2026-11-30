@@ -1,4 +1,4 @@
-import { chartColor, chartColorAt, chartDotClasses, donutPercents, progressPercent } from '#admin/lib/chart';
+import { achievementPercent, chartColor, chartColorAt, chartDotClasses, donutPercents, progressPercent } from '#admin/lib/chart';
 import { describe, expect, it } from 'vitest';
 
 describe('lib/chart', () => {
@@ -18,6 +18,13 @@ describe('lib/chart', () => {
         expect(progressPercent(9, 8)).toBe(100);
         expect(progressPercent(-2, 10)).toBe(0);
         expect(progressPercent(5, 0)).toBe(0);
+    });
+
+    it('achievementPercent tanpa batas atas, min 0, target ≤ 0 → 0', () => {
+        expect(achievementPercent(9, 8)).toBe(113);
+        expect(achievementPercent(8, 8)).toBe(100);
+        expect(achievementPercent(-2, 10)).toBe(0);
+        expect(achievementPercent(5, 0)).toBe(0);
     });
 
     it('warna dipetakan statis ke token --chart-N, berputar per 5', () => {

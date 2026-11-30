@@ -1,22 +1,38 @@
 <script setup lang="ts">
-import { formatNumber, progressPercent } from '#admin/lib/chart';
+import { achievementPercent, formatNumber, progressPercent } from '#admin/lib/chart';
 import type { AdminGoal } from '#admin/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#admin/ui/card';
 import { Progress } from '#admin/ui/progress';
 import { Skeleton } from '#admin/ui/skeleton';
 import { computed } from 'vue';
 
-const props = defineProps<{
-    title: string;
-    description?: string;
-    goals: AdminGoal[];
-    loading?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        title: string;
+        description?: string;
+        goals: AdminGoal[];
+        loading?: boolean;
+        /** Penanda teks saat capaian melewati target (> 100%). */
+        exceededLabel?: string;
+    }>(),
+    { exceededLabel: 'Terlampaui' },
+);
 
 const rows = computed(() =>
     props.goals.map((g) => {
         const fmt = g.format ?? formatNumber;
-        return { ...g, percent: progressPercent(g.value, g.target), valueText: fmt(g.value), targetText: fmt(g.target) };
+        const achieved = achievementPercent(g.value, g.target);
+        const exceeded = achieved > 100;
+        return {
+            ...g,
+            // Bar dijepit (penuh di 100), label menampilkan capaian sebenarnya (mis. 113%).
+            bar: progressPercent(g.value, g.target),
+            achieved,
+            exceeded,
+            valueLabel: exceeded ? `${achieved}%, ${props.exceededLabel.toLowerCase()}` : `${achieved}%`,
+            valueText: fmt(g.value),
+            targetText: fmt(g.target),
+        };
     }),
 );
 </script>
@@ -37,9 +53,12 @@ const rows = computed(() =>
             <div v-for="row in rows" v-else :key="row.label" class="space-y-2" data-testid="goal">
                 <div class="flex items-baseline justify-between gap-3 text-sm">
                     <span class="min-w-0 truncate font-medium">{{ row.label }}</span>
-                    <span class="shrink-0 font-semibold tabular-nums" data-testid="goal-percent">{{ row.percent }}%</span>
+                    <span class="flex shrink-0 items-baseline gap-1.5">
+                        <span v-if="row.exceeded" class="text-xs text-muted-foreground" data-testid="goal-exceeded">{{ exceededLabel }}</span>
+                        <span class="font-semibold tabular-nums" data-testid="goal-percent">{{ row.achieved }}%</span>
+                    </span>
                 </div>
-                <Progress :model-value="row.percent" :aria-label="row.label" />
+                <Progress :model-value="row.bar" :aria-label="row.label" :get-value-text="() => row.valueLabel" />
                 <p class="text-xs text-muted-foreground tabular-nums">{{ row.valueText }} / {{ row.targetText }}</p>
             </div>
         </CardContent>

@@ -18,7 +18,7 @@ export { default as AdminTopbar } from './components/AdminTopbar.vue';
 export { default as AdminUserMenu } from './components/AdminUserMenu.vue';
 export { useConfirm } from './composables/confirm';
 export { provideAdminLink, useAdminLink } from './context';
-export { chartColor, donutPercents, progressPercent } from './lib/chart';
+export { achievementPercent, chartColor, donutPercents, progressPercent } from './lib/chart';
 export { cn } from './lib/utils';
 export type * from './types';
 // Item menu user (logout, profil) disusun app dari primitif ini.

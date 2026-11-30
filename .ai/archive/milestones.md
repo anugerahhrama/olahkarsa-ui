@@ -1,5 +1,9 @@
 # Milestone selesai
 
+## Milestone 6 — Dashboard tuntas (selesai 2026-11-30)
+
+- ✅ Dashboard polish (ring-offset, tabel tanpa gulir bersarang, sidebar tablet, capaian >100%) — plan: `.ai/plans/admin-dashboard-polish.md`
+
 ## Milestone 1 — Token v0.2 (selesai 2026-11-29)
 
 - ✅ Perbarui `tokens.css` ke palet D-11, weight D-12, skala & spacing D-13 — plan: `.ai/plans/token-v02.md`

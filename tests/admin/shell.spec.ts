@@ -1,7 +1,7 @@
 import { AdminShell } from '#admin/index';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const nav = [
     { items: [{ title: 'Dashboard', href: '/admin', active: true }] },
@@ -101,5 +101,39 @@ describe('AdminShell', () => {
         expect(w.find('b').text()).toBe('Olahkarsa');
         expect(w.find('header').text()).toContain('Baru');
         expect(w.find('header input[placeholder="cari"]').exists()).toBe(true);
+    });
+
+    describe('sidebar di tablet', () => {
+        const clearCookie = () => (document.cookie = 'sidebar_state=; path=/; max-age=0');
+        /** Lebar viewport tiruan: query `min-width`/`max-width` dievaluasi terhadap `width`. */
+        function viewport(width: number) {
+            vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+                const min = /min-width:\s*(\d+)px/.exec(query);
+                const max = /max-width:\s*(\d+)px/.exec(query);
+                const matches = (!min || width >= Number(min[1])) && (!max || width <= Number(max[1]));
+                return { matches, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false } as MediaQueryList;
+            });
+        }
+        const state = (w: ReturnType<typeof mount>) => w.find('[data-state]').attributes('data-state');
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+            clearCookie();
+        });
+
+        it('tanpa cookie: mode ikon di tablet, terbuka di desktop', () => {
+            viewport(900);
+            expect(state(mount(AdminShell, { props: { nav } }))).toBe('collapsed');
+            viewport(1280);
+            expect(state(mount(AdminShell, { props: { nav } }))).toBe('expanded');
+        });
+
+        it('pilihan tersimpan (cookie) dan prop defaultOpen tetap menang di tablet', () => {
+            viewport(900);
+            document.cookie = 'sidebar_state=true; path=/';
+            expect(state(mount(AdminShell, { props: { nav } }))).toBe('expanded');
+            clearCookie();
+            expect(state(mount(AdminShell, { props: { nav, defaultOpen: true } }))).toBe('expanded');
+        });
     });
 });
