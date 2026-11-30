@@ -1,6 +1,7 @@
 ---
 paths:
   - src/admin/**
+  - src/admin.css
   - tests/admin/**
   - components.json
 ---
@@ -35,3 +36,4 @@ paths:
 - Gulir bersarang: `AdminDataTable` `maxHeight` hanya berlaku di `lg`+ (CSS var `--admin-table-max-h` di wrapper + kelas `lg:[&>[data-slot=table-container]]:max-h-[min(...)]`). Jangan pasang `max-height` inline/di bawah `lg` pada area gulir di dalam halaman.
 - Default sidebar per viewport diatur di `AdminShell` (`initialOpen()`, tablet 768–1023 → ikon bila tanpa cookie/prop), bukan di primitif `SidebarProvider` (tertimpa shadcn add).
 - reka `Progress`: `getValueLabel` **menimpa `aria-label`**. Teks nilai untuk pembaca layar lewat `getValueText` (`aria-valuetext`). Persen capaian > 100 → `achievementPercent()`; `progressPercent()` (dijepit) hanya untuk lebar bar.
+- Tipografi admin (D-22 weight, D-23 ukuran) diatur dengan memetakan ulang `--font-weight-*` / `--text-*` di `src/admin.css` (`body:has([data-slot='sidebar-wrapper'])`), bukan mengganti kelas `font-*`/`text-*` di komponen atau primitif. Tetap pakai kelas Tailwind standar; ukuran arbitrer (`text-[11px]`) tidak ikut dipetakan. Batas bawah 11 px (`text-xs`).

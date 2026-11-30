@@ -61,6 +61,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-30 | Tipografi admin | Weight turun 1 tingkat (D-22), ukuran teks ½ tingkat (D-23) via variabel tema di admin.css; 170 test hijau |
 | 2026-11-30 | Dashboard polish | Ring-offset tombol, tabel tanpa gulir bersarang, sidebar ikon di tablet, capaian >100%; v0.7.0, 167 test hijau |
 | 2026-11-30 | Hero & kartu konten | ContourHero (kontur deterministik+animasi token), ContentCard, HighlightCard; D-21, v0.6.0, 163 test hijau |
 | 2026-11-30 | Dashboard admin a11y | Primary #0047C2, ring/border ≥3:1, skip link+nav, tabel data grafik, kolom tabel auto; v0.5.0, 146 test hijau |
@@ -70,4 +71,3 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 | 2026-11-29 | Facet opsi async | `meta.filter.loadOptions`: cari opsi ke server (debounce, abort, error+Coba lagi); M5 selesai, 120 test hijau |
 | 2026-11-29 | Facet dengan kotak cari | Facet tabel → Popover+Command, cari otomatis bila opsi >15 (`searchable`); 115 test hijau |
 | 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
-| 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |

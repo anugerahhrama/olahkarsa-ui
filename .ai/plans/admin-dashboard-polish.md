@@ -60,4 +60,5 @@ Empat sisa dari fitur "Dashboard admin a11y" (Outcome `.ai/plans/admin-dashboard
   - `getValueLabel` reka menimpa `aria-label` → pakai `getValueText`.
   - `calc(100dvh - 10rem)` dipertahankan (1024×768 → tetap 28rem).
 - **Ditunda:** `package-lock.json` masih versi 0.5.0 (Backlog); `SidebarProvider` membaca cookie sekali saat modul dimuat (perilaku primitif lama, tidak diubah).
+- **Revisi setelah /wrap (2026-11-30, permintaan user):** weight admin turun satu tingkat (D-22) dan ukuran teks setengah tingkat (D-23, sm 13 / xs 11 / 2xl 20 px; satu tingkat penuh ditolak karena teks utama = meta 12 px). Diimplementasikan via variabel tema di `src/admin.css`, test `tests/admin/typography.spec.ts`, 170 test hijau.
 

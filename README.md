@@ -252,6 +252,8 @@ Tidak ada perubahan impor. Yang berubah tampilannya:
 - `AdminGoalProgress`: persen di atas 100 tidak lagi dijepit di label (bar tetap penuh), dan ada penanda "Terlampaui".
 - `AdminShell` di tablet: sidebar mulai dalam mode ikon kalau belum ada pilihan tersimpan. Oper `:default-open="true"` untuk perilaku lama.
 - Tombol `default`/`destructive`: ring fokus diberi jarak (`ring-offset-2`) dari isi tombol.
+- Ukuran teks admin turun setengah tingkat (D-23): `text-sm` 13 px, `text-xs` 11 px, `text-2xl` 20 px, dan seterusnya. Cakupan dan syaratnya sama dengan weight di bawah.
+- Weight teks admin turun satu tingkat (D-22): `font-semibold` tampil 500 dan `font-medium` tampil 400 di halaman ber-`AdminShell`. Butuh `@import '@olahkarsa/ui/admin.css'` (sudah wajib) dan browser dengan dukungan `:has()`.
 
 Pengembangan lokal: `npm run dev` (playground di `playground/`), `npm test`, `npm run typecheck`. Primitif shadcn-vue ada di `src/admin/ui` dan di-generate dengan `npx shadcn-vue@2.9.0 add <nama>`. Setelah generate, cek bahwa impornya memakai `#admin/...`, bukan `cn`.
 

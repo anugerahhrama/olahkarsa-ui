@@ -329,3 +329,31 @@ Disepakati 2026-11-30, dari audit aksesibilitas dashboard admin.
 - **Border kontrol form:** `--input` = `#878787` (terang, 3,6:1) dan `#6B6B6B` (gelap, 3,6:1). Sebelumnya `#D6D6D6` (1,45:1) dan `#383838` (1,62:1). Tema landing ikut mewarisi nilai terang ini.
 - **Area klik checkbox** diperluas ke 24 px lewat `after:-inset-1`, tanpa mengubah ukuran visualnya.
 - **Struktur:** satu `<main>` (`SidebarInset`), skip link di `AdminShell`, sidebar di `<nav>`, dan `CardTitle` default `<h2>`.
+
+## D-22 · Weight teks admin turun satu tingkat
+
+Disepakati 2026-11-30: weight di dashboard terasa terlalu tebal.
+
+- **Pemetaan di `admin.css`:** `semibold` 600 → 500, `medium` 500 → 400, `bold` 700 → 600. `normal` (400) tidak berubah, jadi teks isi tetap 400.
+- **Caranya:** variabel `--font-weight-*` Tailwind dipetakan ulang, bukan kelas di tiap komponen. Primitif shadcn tetap utuh (D-15) dan aman saat di-generate ulang.
+- **Cakupannya** `body:has([data-slot='sidebar-wrapper'])`: semua halaman yang memakai `AdminShell`, termasuk dialog, dropdown, dan sheet yang di-portal ke `body`. Landing di app yang sama tidak terpengaruh.
+
+**Alasan:** hierarki tetap terbaca, kepadatan visual dashboard turun, dan tidak ada 28 file yang menyimpang dari primitif.
+
+## D-23 · Ukuran teks admin turun setengah tingkat
+
+Disepakati 2026-11-30, setelah D-22. Satu langkah penuh skala Tailwind akan membuat teks utama 12 px, sama dengan meta, jadi dipilih setengah tingkat.
+
+| Kelas | Sebelum | Admin |
+| --- | --- | --- |
+| `text-xs` | 12 px | 11 px |
+| `text-sm` | 14 px | 13 px |
+| `text-base` | 16 px | 14 px |
+| `text-lg` | 18 px | 16 px |
+| `text-xl` | 20 px | 18 px |
+| `text-2xl` | 24 px | 20 px |
+| `text-3xl` | 30 px | 24 px |
+
+- **Cara dan cakupannya sama dengan D-22:** `--text-*` dan `--text-*--line-height` dipetakan ulang di `admin.css` pada `body:has([data-slot='sidebar-wrapper'])`. Ukuran arbitrer (`text-[11px]`) dan teks chart Unovis tidak ikut berubah.
+- **Batas bawah:** 11 px hanya untuk meta (`text-xs`). Jangan turunkan lagi.
+
