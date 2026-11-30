@@ -9,7 +9,7 @@ Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bah
 ```jsonc
 // package.json app
 "dependencies": {
-    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.3.1"
+    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.4.0"
 }
 ```
 
@@ -69,6 +69,61 @@ Dua varian landing (v0.3.1):
 - `brand-surface`, `brand-border`, dan `brand-accent` bergeser ke nilai D-11 (`#F8FCFF`, `#BEDEFD`, `#FFB800`).
 - Alias `primary-main/hover/pressed/border/surface` untuk ok-group-app tidak berubah.
 - `fonts.css` kini memuat weight 300.
+
+## Komponen landing (`@olahkarsa/ui/landing`)
+
+`SiteNav` dan `SiteFooter` untuk semua situs landing (D-18). Paket mengirim source `.vue`; syaratnya sama dengan admin (Vue 3.5, Vite, Tailwind v4, `reka-ui`, `@lucide/vue`, `@vueuse/core`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`).
+
+```css
+/* resources/css/app.css */
+@import '@olahkarsa/ui/landing.css'; /* Tailwind memindai kelas komponen paket */
+```
+
+```vue
+<script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3';
+import { provideSiteLink, SiteFooter, SiteNav, type SiteNavItem } from '@olahkarsa/ui/landing';
+import { computed } from 'vue';
+
+provideSiteLink(Link); // tanpa ini tautan memakai <a> biasa
+
+const page = usePage();
+const items = computed<SiteNavItem[]>(() =>
+    [
+        { key: 'home', label: 'Home', href: '/' },
+        { key: 'about', label: 'About Us', href: '/about' },
+        { key: 'insight', label: 'Insight', href: '/insight' },
+    ].map((item) => ({ ...item, active: page.url === item.href })),
+);
+</script>
+
+<template>
+    <div class="theme-landing">
+        <!-- transparent: di atas hero gelap (inverse) sampai halaman di-scroll -->
+        <SiteNav :items="items" product-name="Group" :transparent="page.component === 'Home'" :cta="{ label: 'Contact Us', href: '#contact' }">
+            <template #brand><img src="/logo.svg" alt="Olahkarsa" class="h-8" /></template>
+            <template #actions><LanguageSwitcher /></template>
+            <template #item-insight="{ mobile, close }"><InsightMegaMenu :mobile="mobile" @navigate="close" /></template>
+            <template #mobile-footer="{ close }"><LanguageSwitcher mobile @change="close" /></template>
+        </SiteNav>
+        <main><slot /></main>
+        <SiteFooter
+            headline="Stay Ahead in Sustainability."
+            :sections="[{ title: 'Head Office', text: 'Summarecon Bandung…' }]"
+            :legal-links="[{ label: 'Privacy Policy', href: '/privacy' }]"
+            :socials="[{ label: 'LinkedIn', href: 'https://linkedin.com/company/…', icon: LinkedinIcon }]"
+            copyright="OLAHKARSA GROUP HOLDING. All rights reserved."
+        >
+            <template #brand><img src="/logo.svg" alt="Olahkarsa" class="h-10" /></template>
+            <template #aside><NewsletterForm /></template>
+        </SiteFooter>
+    </div>
+</template>
+```
+
+- `SiteNav` — props `items`, `productName`, `homeHref`, `cta`, `transparent`, `scrollThreshold` (20), label a11y (`navLabel`, `menuLabel`, `menuTitle`). Slot `brand`, `actions`, `item-<key>` (`{ item, mobile, close }`), `mobile-footer` (`{ close }`). Header ber-`data-tone="dark|light"`.
+- `SiteFooter` — props `headline`, `tagline`, `sections` (`{ title, text?, links? }`, maks. 4 kolom), `legalLinks`, `socials` (`{ label, href, icon? }`; lucide tidak punya ikon brand, jadi app mengoper komponen ikonnya), `copyright`, `year`, `homeHref`. Slot `brand`, `aside`.
+- Playground: `npm run dev` lalu buka `/landing.html`.
 
 ## Admin dashboard (`@olahkarsa/ui/admin`)
 

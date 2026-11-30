@@ -284,6 +284,18 @@ Disepakati 2026-11-29. Admin semua app memakai satu set komponen dari paket ini,
 
 **Alasan:** satu sumber untuk pola admin (sidebar berkelompok, top bar, KPI) di semua app, tanpa membebani paket dengan build step.
 
+## D-18 · Komponen landing di `@olahkarsa/ui/landing`
+
+Disepakati 2026-11-30 saat membangun `SiteNav` dan `SiteFooter` (v0.4.0).
+
+- **Subpath sendiri** `@olahkarsa/ui/landing` (`src/landing`, impor internal `#landing/*`) plus `@olahkarsa/ui/landing.css` untuk `@source`. Sama seperti admin (D-17): source SFC tanpa build.
+- **Primitif shadcn-vue dipakai ulang dari `src/admin/ui`**, tidak di-generate ulang. Memindahkannya ke `src/ui` bersama dicatat sebagai pekerjaan lanjutan.
+- **Tanpa router/Inertia:** tautan lewat `SiteLink` dengan komponen dari `provideSiteLink()` (default `<a>`). Status aktif ditentukan app (`item.active`). Tautan `target="_blank"` selalu `<a>` biasa dengan `rel="noopener noreferrer"`.
+- **Shell berbasis props + slot.** Data situs (setting, menu dari database) dan logika (newsletter, pengalih bahasa, mega menu) tetap di app, dan masuk lewat slot.
+- **Navbar di atas hero gelap** memakai scope `.theme-landing-inverse` (D-16) selama halaman belum di-scroll, bukan kelas warna per tone. Konten Sheet mobile (portal) diberi `theme-landing`.
+
+**Alasan:** satu navbar/footer untuk lima situs tanpa membawa model data Group ke paket; tidak ada dua salinan primitif.
+
 ## Langkah berikutnya (Fase 2)
 
 1. Sesi terpisah di `ok-group-app`: fondasi token dan komponen dasar, lalu remake landing Group per halaman.

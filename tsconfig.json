@@ -13,7 +13,8 @@
         "resolveJsonModule": true,
         "types": ["vite/client"],
         "paths": {
-            "#admin/*": ["./src/admin/*"]
+            "#admin/*": ["./src/admin/*"],
+            "#landing/*": ["./src/landing/*"]
         }
     },
     "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts", "playground/**/*.ts", "playground/**/*.vue", "vite.config.ts"]

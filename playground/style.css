@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 @import '../src/tokens.css';
 @import '../src/admin.css';
+@import '../src/landing.css';
 @source "./";
 
 /* Base layer standar shadcn — di app konsumen sudah ada di app.css (lihat README §Admin). */
