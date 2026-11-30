@@ -12,3 +12,4 @@ paths:
 - Token baru wajib diuji di `tests/tokens/tokens.spec.ts` lewat `compile()` dari `tailwindcss` + `build([kandidat])`.
 - Alias `--color-primary-*` (ok-group-app) dan `brand-hover`/`brand-pressed` (deprecated) dipertahankan sampai v1.0 / pilot Group; jangan hapus diam-diam.
 - Perubahan token = catat di `docs/DECISIONS.md` + bagian migrasi README, lalu naikkan versi.
+- Varian landing = atribut `data-*` pada komponen (mis. `Card data-surface="glass"`) atau kelas scope (`.theme-landing-inverse`) di dalam `.theme-landing` — bukan override kelas (D-15). Scope inverse wajib juga dipasang di konten portal yang tampil di latar gelap.

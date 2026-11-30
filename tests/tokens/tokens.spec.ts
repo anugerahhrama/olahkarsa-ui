@@ -128,4 +128,25 @@ describe('tokens.css v0.2', () => {
         expect(rule(css, 'rounded-xl')).toContain('calc(var(--radius) + 4px)');
         expect(css).toContain('0 4px 6px rgb(0 70 190 / 0.32)');
     });
+
+    it('kartu kaca data-surface=glass di tema landing', () => {
+        const glass = /\.theme-landing \[data-slot=['"]card['"]\]\[data-surface=['"]glass['"]\]/;
+        const base = css.match(new RegExp(`${glass.source}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+        const hover = css.match(new RegExp(`${glass.source}:hover\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+        expect(base).toContain('backdrop-filter: blur(8px)');
+        expect(base).toContain('inset 0 4px 24px var(--color-brand-glow)');
+        expect(hover).toContain('inset 0 4px 28px var(--color-brand-border)');
+    });
+
+    it('theme-landing-inverse membalik variabel tanpa mengubah :root', () => {
+        const inverse =
+            css.match(/\.theme-landing-inverse\s*\{([^}]*)\}/)?.[1] ?? '';
+        expect(inverse).toContain('--primary: #ffffff');
+        expect(inverse).toContain(
+            '--primary-foreground: var(--color-brand-deep)',
+        );
+        expect(inverse).toContain('--ring: var(--color-brand-sky)');
+        const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
+        expect(root).toContain('--primary: #009dfb');
+    });
 });

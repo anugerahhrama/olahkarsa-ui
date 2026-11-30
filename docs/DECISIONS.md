@@ -265,7 +265,10 @@ Figma Group (Home Page V1) memakai judul besar yang ringan (H1 56/500, H2 48/400
 - Token ditulis sebagai `--text-*` beserta sub-variabel `--line-height`, `--letter-spacing`, dan `--font-weight` (Tailwind v4), jadi satu kelas sudah lengkap. Komponen tidak menulis `font-bold` atau tracking manual.
 - **Shadow tombol** dari variable Figma `Button Primary - Shadow` dan `Button White - Shadow`: varian `default` memakai ring `#B8D2FF` + `0 4px 6px rgb(0 70 190 / .32)`, varian `secondary` memakai ring `#E4E4E2` + `0 4px 6px rgb(100 100 111 / .32)`. Diterapkan sebagai aturan tema `.theme-landing` (tidak meng-override kelas, sesuai D-15).
 - Implementasi acuan: `ok-group-app` `resources/css/app.css`.
-- **Diterapkan di v0.2.0** bersama blok `.theme-landing` (D-15), `--radius-xl`, dan hover kartu. Varian khusus Group (`data-surface='glass'`, `.theme-landing-inverse`) belum diangkat ke paket.
+- **Diterapkan di v0.2.0** bersama blok `.theme-landing` (D-15), `--radius-xl`, dan hover kartu. Varian khusus Group (`data-surface='glass'`, `.theme-landing-inverse`) menyusul di v0.3.1.
+- **Varian Group diangkat di v0.3.1** (sebelum ada app kedua, atas keputusan 2026-11-30), nilainya disalin apa adanya dari `ok-group-app`:
+  - **Kartu kaca:** atribut `data-surface="glass"` pada `Card` di dalam `.theme-landing` (gradien putih transparan, ring putih + glow, `backdrop-filter`). Bukan kelas override, jadi tetap sesuai D-15.
+  - **`.theme-landing-inverse`:** kelas di dalam `.theme-landing` untuk komponen di latar brand gelap (primary putih, border/input transparan, teks terang). Konten portal yang tampil di atas latar itu wajib diberi kelas yang sama.
 
 ## D-17 · Paket admin: komponen Vue di `@olahkarsa/ui/admin`
 

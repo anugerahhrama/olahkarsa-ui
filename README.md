@@ -9,7 +9,7 @@ Keputusan brand dan alasannya ada di [docs/DECISIONS.md](docs/DECISIONS.md). Bah
 ```jsonc
 // package.json app
 "dependencies": {
-    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.3.0"
+    "@olahkarsa/ui": "github:anugerahhrama/olahkarsa-ui#v0.3.1"
 }
 ```
 
@@ -50,6 +50,17 @@ Situs landing memakai komponen shadcn-vue apa adanya. Brand masuk lewat kelas `t
 ```
 
 Admin tidak memakai kelas ini dan tetap memakai `:root`/`.dark`.
+
+Dua varian landing (v0.3.1):
+
+```vue
+<!-- kartu kaca di atas latar gradien/kontur -->
+<Card data-surface="glass">…</Card>
+<!-- komponen di latar brand gelap (panel kontak, CTA): primary putih, border/input transparan -->
+<form class="theme-landing-inverse">…</form>
+```
+
+`ok-group-app`: setelah naik ke tag ini, hapus salinan `.theme-landing-inverse` dan aturan `[data-surface='glass']` dari `resources/css/app.css`.
 
 ### Migrasi dari v0.1
 

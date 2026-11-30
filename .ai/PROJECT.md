@@ -36,16 +36,16 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 
 - ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
 
-### 🚧 Next up: Varian landing Group — token (Backlog)
+### 🚧 Next up: SiteNav, SiteFooter (Milestone 2)
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
-Lihat detailnya di `## Backlog`.
+Konfirmasi framework komponen dulu (lihat `## Backlog` → Komponen bersama).
 
 ## Backlog
 
-- **Varian landing Group** — `data-surface='glass'` & `.theme-landing-inverse` ke tokens.css bila app kedua memakainya
-- **Tag v0.3.0** — user buat tag `v0.3.0` (subpath admin, breaking) & push; app ganti ref + impor (README)
+- **ok-group-app** — hapus salinan glass/inverse di `app.css` setelah pakai tag v0.3.1 (sesi di repo app)
+- **Tag v0.3.0 + v0.3.1** — user buat tag (v0.3.0 subpath admin breaking; v0.3.1 varian landing) & push; app ganti ref
 - **Komponen bersama** — daftar di DESIGN-LANGUAGE; framework komponen (README bilang Vue, D-15 bilang shadcn) harus dikonfirmasi dulu.
 
 ## Known issues
@@ -60,6 +60,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-30 | Varian landing Group | Kartu kaca `data-surface=glass` + `.theme-landing-inverse` di tokens.css, v0.3.1; 122 test hijau |
 | 2026-11-29 | Facet opsi async | `meta.filter.loadOptions`: cari opsi ke server (debounce, abort, error+Coba lagi); M5 selesai, 120 test hijau |
 | 2026-11-29 | Facet dengan kotak cari | Facet tabel → Popover+Command, cari otomatis bila opsi >15 (`searchable`); 115 test hijau |
 | 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
@@ -69,4 +70,3 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 | 2026-11-29 | DataTable admin | AdminDataTable client/server + seleksi, aksi baris, expand, multi-sort, nomor halaman; 65 test hijau |
 | 2026-11-29 | Token v0.2 | Palet D-11, tipografi D-16, whitespace D-13, .theme-landing; v0.2.0, 38 test hijau |
 | 2026-11-29 | Chart admin | OverviewChart (tab), DonutChart, GoalProgress via Unovis + dashboard playground; 31 test hijau |
-| 2026-11-29 | Fondasi admin | `@olahkarsa/ui/admin`: AdminShell ala Zenith, search ⌘K, StatCard+sparkline; 20 test hijau |

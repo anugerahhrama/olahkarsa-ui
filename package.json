@@ -1,6 +1,6 @@
 {
     "name": "@olahkarsa/ui",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "private": true,
     "description": "Design tokens & komponen bersama ekosistem Olahkarsa (Group, Consulting, Blog, Event, Report).",
     "type": "module",
