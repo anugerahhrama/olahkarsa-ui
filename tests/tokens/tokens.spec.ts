@@ -149,4 +149,12 @@ describe('tokens.css v0.2', () => {
         const root = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? '';
         expect(root).toContain('--primary: var(--color-brand-action)');
     });
+
+    it('animasi kontur ContourHero (satu-satunya animasi landing)', async () => {
+        const out = await build(['animate-contour-draw', 'motion-safe:animate-contour-draw']);
+        expect(rule(out, 'animate-contour-draw')).toContain('var(--animate-contour-draw)');
+        expect(out).toContain('--animate-contour-draw: contour-draw 2.4s');
+        expect(out).toMatch(/@keyframes contour-draw\s*\{[^]*stroke-dashoffset: 0/);
+        expect(out).toContain('prefers-reduced-motion: no-preference');
+    });
 });

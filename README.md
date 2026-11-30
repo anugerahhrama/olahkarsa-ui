@@ -72,7 +72,7 @@ Dua varian landing (v0.3.1):
 
 ## Komponen landing (`@olahkarsa/ui/landing`)
 
-`SiteNav` dan `SiteFooter` untuk semua situs landing (D-18). Paket mengirim source `.vue`; syaratnya sama dengan admin (Vue 3.5, Vite, Tailwind v4, `reka-ui`, `@lucide/vue`, `@vueuse/core`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`).
+`SiteNav`, `SiteFooter`, `ContourHero`, `ContentCard`, dan `HighlightCard` untuk semua situs landing (D-18, D-21). Paket mengirim source `.vue`; syaratnya sama dengan admin (Vue 3.5, Vite, Tailwind v4, `reka-ui`, `@lucide/vue`, `@vueuse/core`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`).
 
 ```css
 /* resources/css/app.css */
@@ -123,6 +123,10 @@ const items = computed<SiteNavItem[]>(() =>
 
 - `SiteNav` — props `items`, `productName`, `homeHref`, `cta`, `transparent`, `scrollThreshold` (20), label a11y (`navLabel`, `menuLabel`, `menuTitle`). Slot `brand`, `actions`, `item-<key>` (`{ item, mobile, close }`), `mobile-footer` (`{ close }`). Header ber-`data-tone="dark|light"`.
 - `SiteFooter` — props `headline`, `tagline`, `sections` (`{ title, text?, links? }`, maks. 4 kolom), `legalLinks`, `socials` (`{ label, href, icon? }`; lucide tidak punya ikon brand, jadi app mengoper komponen ikonnya), `copyright`, `year`, `homeHref`. Slot `brand`, `aside`.
+- `ContourHero` — hero kartu Deep berpola kontur. Props `title`, `description`, `seed` (7; bedakan per halaman), `as` (`h1`/`h2`), `hashtag` + `hashtagCaption` (pill kuning), `stats` (`{ value, label }[]`). Slot `title`, `default`, `actions` (pakai `Button variant="secondary"` untuk tombol terang). Garis kontur tergambar sekali; `prefers-reduced-motion` mematikannya.
+- `ContentCard` — kartu event/laporan/artikel di atas `Card`. Props `title`, `href` + `target` (seluruh kartu jadi area klik), `description`, `eyebrow`, `image`, `imageAlt` (''), `media` (`photo` 16:9 / `document` sampul 4:3), `titleTag` (`h3`). Slot `image`, `meta`, `footer`.
+- `HighlightCard` — event berikutnya / laporan terbaru, dua kolom mulai `lg`. Props `title`, `description`, `href`, `image`, `imageAlt`, `media` (`photo` / `cover`), `titleTag` (`h2`). Slot `eyebrow`, `image`, `meta`, `default`, `actions`.
+- `contourPaths(seed)` — generator garis kontur (murni, deterministik) kalau app butuh peta kontur di tempat lain.
 - Playground: `npm run dev` lalu buka `/landing.html`.
 
 ## Admin dashboard (`@olahkarsa/ui/admin`)
@@ -234,6 +238,10 @@ Tidak ada perubahan impor. Yang berubah tampilan dan aksesibilitasnya (D-19, D-2
 - `AdminDataTable` `resizable`: kolom tanpa `size` kini berbagi lebar (bukan 150 px tetap). Beri `size` kalau butuh lebar pasti.
 - `AdminStatCard` diringkas di bawah `sm`, jadi grid KPI bisa `grid-cols-2` di ponsel.
 - `SiteNav`: menu desktop muncul mulai `lg` (1024 px). Di bawahnya hamburger.
+
+### Migrasi ke v0.6.0
+
+Hanya penambahan: `ContourHero`, `ContentCard`, `HighlightCard`, `contourPaths` di `@olahkarsa/ui/landing`, dan token `animate-contour-draw` di `tokens.css`. Hero lama berlatar gradien polos di app bisa diganti `ContourHero`.
 
 Pengembangan lokal: `npm run dev` (playground di `playground/`), `npm test`, `npm run typecheck`. Primitif shadcn-vue ada di `src/admin/ui` dan di-generate dengan `npx shadcn-vue@2.9.0 add <nama>`. Setelah generate, cek bahwa impornya memakai `#admin/...`, bukan `cn`.
 

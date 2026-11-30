@@ -1,5 +1,5 @@
 /*
- * @olahkarsa/ui — design tokens (v0.3.1)
+ * @olahkarsa/ui — design tokens (v0.6.0)
  *
  * Satu sumber warna, tipografi, dan radius untuk seluruh ekosistem Olahkarsa.
  * Keputusan & alasan: docs/DECISIONS.md
@@ -122,6 +122,20 @@
     --spacing-section-md: 8rem;
     --spacing-section-head: 3rem;
     --spacing-card: 1.5rem;
+
+    /* Satu-satunya animasi landing: garis kontur ContourHero tergambar sekali
+       (DESIGN-LANGUAGE "Aturan ciri khas" no. 3). Path memakai pathLength="1";
+       pasang lewat motion-safe: supaya prefers-reduced-motion mematikannya. */
+    --animate-contour-draw: contour-draw 2.4s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+
+    @keyframes contour-draw {
+        from {
+            stroke-dashoffset: 1;
+        }
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
 }
 
 /* ------------------------------------------------------------------ */

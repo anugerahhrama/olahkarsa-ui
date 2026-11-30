@@ -16,3 +16,6 @@ paths:
 - Test scroll di happy-dom: `Object.defineProperty(window, 'scrollY', { value, configurable: true })` lalu dispatch `scroll`; reset di `afterEach`. Playground landing: `/landing.html`.
 - `tests/landing/entrypoints.spec.ts` menjaga `/landing` bebas `@unovis/*`/`@tanstack/*` dan export `./landing(.css)` menunjuk file yang ada.
 - `SiteNav` desktop mulai `lg` (1024 px): di `md` (768–880 px) menu + aksi + CTA meluber. Item baru di menu → cek lebar 1024 px tidak scroll horizontal. Item aktif = garis bawah statis via `after:` (disembunyikan saat baris di-hover), bukan JS.
+- Animasi landing = token `--animate-*` + `@keyframes` di `tokens.css`, dipasang `motion-safe:`; bukan `<style>` di SFC. Garis SVG yang "tergambar" pakai `pathLength="1"` + `motion-safe:[stroke-dasharray:1]` (D-21).
+- Kartu ber-`href`: stretched link di judul (`after:absolute after:inset-0`), kartu `relative`; isi slot footer dibungkus `relative z-10` supaya tombolnya tetap bisa diklik.
+- Vite sudah jalan di 5173 → `preview_start {name: "playground"}` gagal (command lock Vite). Buka `http://localhost:5173/landing.html` lewat `preview_start {url}`.

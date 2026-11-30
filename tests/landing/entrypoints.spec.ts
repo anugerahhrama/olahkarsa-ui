@@ -30,6 +30,6 @@ describe('entry point landing', () => {
 
     it('mengekspor komponen dan helper tautan', async () => {
         const landing = await import('#landing/index');
-        expect(Object.keys(landing).sort()).toEqual(['SiteFooter', 'SiteLink', 'SiteNav', 'provideSiteLink', 'useSiteLink']);
+        expect(Object.keys(landing).sort()).toEqual(['ContentCard', 'ContourHero', 'HighlightCard', 'SiteFooter', 'SiteLink', 'SiteNav', 'contourPaths', 'provideSiteLink', 'useSiteLink']);
     });
 });

@@ -29,21 +29,21 @@ Milestone yang semua fiturnya ✅ diringkas jadi 1 baris di sini; rinciannya pin
 ### Milestone 2 — Komponen bersama
 
 - ✅ SiteNav, SiteFooter
-- ⬜ ContourHero, ContentCard, HighlightCard
+- ✅ ContourHero, ContentCard, HighlightCard
 - ⬜ StatusDot, Countdown, SegmentedFilter, EmptyState
 
 ### Milestone 3 — Pilot app
 
 - ⬜ Pilot landing Group (di `ok-group-app`), lalu Consulting, Blog, Event, Report
 
-### 🚧 Next up: ContourHero, ContentCard, HighlightCard (Milestone 2)
+### 🚧 Next up: StatusDot, Countdown, SegmentedFilter, EmptyState (Milestone 2)
 
 Plan: _(belum — diisi /kickoff setelah plan disetujui)_
 
 ## Backlog
 
 - **ok-group-app** — hapus salinan glass/inverse di `app.css` setelah pakai tag v0.3.1 (sesi di repo app)
-- **Tag v0.3.0 … v0.5.0** — user buat tag & push (v0.5.0: primary #0047C2 + a11y admin, lihat README §Migrasi)
+- **Tag v0.3.0 … v0.6.0** — user buat tag & push (v0.5.0: primary #0047C2; v0.6.0: hero & kartu; README §Migrasi)
 - **Primitif bersama** — pindahkan `src/admin/ui` → `src/ui` (`#ui/*`) dipakai admin & landing (keputusan 2026-11-30)
 - **A11y landing** — ring fokus landing `#009DFB` <3:1; ikon/teks "tab baru" di link `_blank`; uji VoiceOver/NVDA
 - **SiteNav/Footer polish** — CTA bar mobile, `bg-white`/`border-ink-30` → token; `@source` admin/ui dipersempit
@@ -60,6 +60,7 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 
 | Tanggal | Fitur | Ringkasan |
 | --- | --- | --- |
+| 2026-11-30 | Hero & kartu konten | ContourHero (kontur deterministik+animasi token), ContentCard, HighlightCard; D-21, v0.6.0, 163 test hijau |
 | 2026-11-30 | Dashboard admin a11y | Primary #0047C2, ring/border ≥3:1, skip link+nav, tabel data grafik, kolom tabel auto; v0.5.0, 146 test hijau |
 | 2026-11-30 | SiteNav polish | Simplify + menu desktop di `lg`, garis aktif statis, tutup Sheet 40px, helper import-graph test |
 | 2026-11-30 | SiteNav, SiteFooter | Subpath `/landing` (D-18): SiteNav transparan→pill+Sheet mobile, SiteFooter props+slot, v0.4.0; 140 test hijau |
@@ -69,4 +70,3 @@ Maksimal 10 baris terbaru; yang lebih lama dipindah `/wrap` ke `.ai/archive/log-
 | 2026-11-29 | Form sheet admin | AdminFormSheet: Sheet + form native, action async (kunci tutup saat loading), demo; 111 test hijau |
 | 2026-11-29 | Confirm/Form/Empty admin | AdminConfirmDialog + useConfirm (async), AdminFormSection, AdminEmptyState; M4 selesai, 103 test hijau |
 | 2026-11-29 | DataTable lanjutan | Filter faceted, menu Kolom (sembunyi/pin), resize, header menempel, CSV client/server; 88 test hijau |
-| 2026-11-29 | Subpath admin | `/admin/charts` & `/admin/table` terpisah, inti bebas Unovis/TanStack, v0.3.0; 69 test hijau |

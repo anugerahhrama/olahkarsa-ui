@@ -296,6 +296,17 @@ Disepakati 2026-11-30 saat membangun `SiteNav` dan `SiteFooter` (v0.4.0).
 
 **Alasan:** satu navbar/footer untuk lima situs tanpa membawa model data Group ke paket; tidak ada dua salinan primitif.
 
+## D-21 · Hero kontur & kartu konten di `@olahkarsa/ui/landing`
+
+Disepakati 2026-11-30 saat membangun `ContourHero`, `ContentCard`, dan `HighlightCard` (v0.6.0).
+
+- **Peta kontur = fungsi murni `contourPaths(seed)`** (port dari mockup). Deterministik, jadi hasil server dan browser sama. Satu garis kuning per peta (aksen "berikutnya/terbaru").
+- **Animasi lewat token** `--animate-contour-draw` + `@keyframes contour-draw` di `tokens.css`, dipasang dengan `motion-safe:` pada path ber-`pathLength="1"`. Tidak ada `<style>` di SFC paket.
+- **Judul ikut D-16** (weight 500, `text-display`/`text-heading`), bukan 700 seperti mockup. Hero dan kartu highlight `rounded-3xl` (24px, D-15), bukan 28px.
+- **`ContentCard` memakai `Card` shadcn** (hover tema landing), dengan kelas layout saja. Kalau ada `href`, seluruh kartu jadi area klik lewat stretched link di judul, dan isi slot `footer` tetap bisa diklik.
+- **`HighlightCard` bukan `Card`**: tanpa hover, radius hero, bayangan lembut. Penanda status dan countdown masuk lewat slot (`eyebrow`, `default`) sampai `StatusDot`/`Countdown` tersedia.
+- Konten hero ber-scope `.theme-landing-inverse`, jadi tombol shadcn di dalamnya ikut tema gelap tanpa override.
+
 ## Langkah berikutnya (Fase 2)
 
 1. Sesi terpisah di `ok-group-app`: fondasi token dan komponen dasar, lalu remake landing Group per halaman.
